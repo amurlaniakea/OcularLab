@@ -1,0 +1,2961 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OcularLab — Laboratorio Visual del Ojo Humano</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & CLINICAL THEME SYSTEM
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-med: 260ms cubic-bezier(0.4, 0, 0.2, 1);
+
+      --brand-emerald: #10b981;
+      --brand-violet: #a855f7;
+    }
+
+    :root[data-theme="dark"] {
+      --bg-app: #060b14;
+      --bg-elevated: #0c1526;
+      --bg-card: #101c31;
+      --bg-card-hover: #15243e;
+      --bg-input: #08101e;
+      --bg-canvas: #050a12;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --border-subtle: rgba(56, 189, 248, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.30);
+
+      --accent-cyan: #22d3ee;
+      --accent-cyan-dim: rgba(34, 211, 238, 0.14);
+      --accent-teal: #14b8a6;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-indigo: #818cf8;
+
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --shadow-glow: 0 0 24px rgba(34, 211, 238, 0.18);
+    }
+
+    :root[data-theme="light"] {
+      --bg-app: #f1f6fb;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #eef4fa;
+      --bg-canvas: #e6eff8;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --border-subtle: rgba(14, 116, 144, 0.16);
+      --border-strong: rgba(14, 116, 144, 0.36);
+
+      --accent-cyan: #0284c7;
+      --accent-cyan-dim: rgba(2, 132, 199, 0.11);
+      --accent-teal: #0d9488;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --accent-indigo: #4f46e5;
+
+      --shadow-card: 0 10px 26px -10px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --shadow-glow: 0 0 20px rgba(2, 132, 199, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color var(--transition-med), color var(--transition-med);
+    }
+
+    /* Subtle clinical coordinate grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 15%, #000 35%, transparent 100%);
+      opacity: 0.45;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px clamp(14px, 3vw, 32px) 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 100vh;
+    }
+
+    /* ==========================================================================
+       HEADER & MOTTO BANNER
+       ========================================================================== */
+    .clinical-header {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(20, 184, 166, 0.22));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-cyan-dim);
+      color: var(--accent-cyan);
+      border: 1px solid var(--border-strong);
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .motto-banner {
+      flex: 1 1 260px;
+      text-align: center;
+      padding: 6px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px dashed var(--border-subtle);
+    }
+
+    .motto-text {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      min-height: 32px;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--accent-cyan-dim);
+      color: var(--accent-cyan);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      min-height: 38px;
+    }
+
+    .icon-btn:hover {
+      .signature {
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: opacity var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .signature:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+
+      .sig-author {
+        color: var(--brand-emerald);
+      }
+    }
+
+    .station-tab {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-med);
+      box-shadow: var(--shadow-card);
+    }
+
+    .station-tab:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+    }
+
+    .station-tab[aria-selected="true"] {
+      background: linear-gradient(135deg, var(--bg-card), var(--accent-cyan-dim));
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+    }
+
+    .station-num {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .station-tab[aria-selected="true"] .station-num {
+      background: var(--accent-cyan);
+      color: #04101c;
+      border-color: transparent;
+    }
+
+    .station-tab-title {
+      display: block;
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+
+    .station-tab-desc {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE GRID
+       ========================================================================== */
+    .station-panel {
+      display: none;
+      animation: fadeSlideIn 240ms ease-out;
+    }
+
+    .station-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-cyan);
+    }
+
+    /* ==========================================================================
+       CANVAS WRAPPERS & INTERACTIVE CONTROLS
+       ========================================================================== */
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .canvas-anatomy {
+      aspect-ratio: 4 / 3;
+      min-height: 340px;
+      max-height: 580px;
+    }
+
+    .canvas-optics {
+      aspect-ratio: 16 / 9;
+      min-height: 300px;
+      max-height: 490px;
+    }
+
+    .canvas-pathology {
+      aspect-ratio: 16 / 10;
+      min-height: 320px;
+      max-height: 540px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .control-value {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+      background: var(--bg-input);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.45);
+      cursor: pointer;
+      transition: transform var(--transition-fast);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.45);
+      cursor: pointer;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip-btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      min-height: 36px;
+    }
+
+    .chip-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .chip-btn.active {
+      background: var(--accent-cyan-dim);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .switch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-pill input {
+      accent-color: var(--accent-cyan);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       MEDICAL REFERENCE CARD & METRICS
+       ========================================================================== */
+    .med-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .med-structure-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+
+    .med-structure-name {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .med-latin {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .med-section-title {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 3px;
+    }
+
+    .med-text {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      line-height: 1.52;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .status-ok {
+      background: rgba(16, 185, 129, 0.14);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .status-alert {
+      background: rgba(244, 63, 94, 0.14);
+      color: #f43f5e;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .acuity-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+    }
+
+    .acuity-sample {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--text-primary);
+      transition: filter 120ms linear, opacity 120ms linear;
+      user-select: none;
+    }
+
+    .swatch-compare {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .swatch-cell {
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+
+    .swatch-split {
+      display: flex;
+      height: 30px;
+    }
+
+    .swatch-half {
+      flex: 1;
+      height: 100%;
+    }
+
+    .swatch-name {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 4px 6px;
+      color: var(--text-secondary);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .clinical-footer {
+      margin-top: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .signature {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .sig-author {
+      color: var(--brand-emerald);
+    }
+
+    .sig-country {
+      color: var(--brand-violet);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Clinical Header -->
+    <header class="clinical-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <path d="M2.5 16C5.8 9.8 10.6 7 16 7C21.4 7 26.2 9.8 29.5 16C26.2 22.2 21.4 25 16 25C10.6 25 5.8 22.2 2.5 16Z" stroke="currentColor" stroke-width="2.2" style="color: var(--accent-cyan)"/>
+            <circle cx="16" cy="16" r="5.2" fill="currentColor" style="color: var(--accent-teal)" fill-opacity="0.35" stroke="currentColor" stroke-width="2"/>
+            <circle cx="16" cy="16" r="2.1" fill="currentColor" style="color: var(--accent-cyan)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">OcularLab</h1>
+            <span class="brand-badge" id="ui-badge">Medicina · Óptica · Patología</span>
+          </div>
+          <p class="brand-subtitle" id="ui-subtitle">Laboratorio visual interactivo de anatomía ocular, refracción y patologías clínicas</p>
+        </div>
+      </div>
+
+      <div class="motto-banner">
+        <p class="motto-text">«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="segmented-group" role="group" aria-label="Language selector">
+          <button class="seg-btn" data-lang="es" aria-pressed="true">ES</button>
+          <button class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+          <button class="seg-btn" data-lang="fr" aria-pressed="false">FR</button>
+        </div>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-label">Claro</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3 Laboratory Station Tabs -->
+    <nav class="station-nav" role="tablist" aria-label="Laboratory stations">
+      <button class="station-tab" role="tab" id="tab-anatomy" aria-selected="true" aria-controls="panel-anatomy">
+        <span class="station-num">01</span>
+        <span>
+          <span class="station-tab-title" id="tab1-title">Escáner Anatómico 3D</span>
+          <span class="station-tab-desc" id="tab1-desc">Disección multicapa y ficha histofisiológica</span>
+        </span>
+      </button>
+
+      <button class="station-tab" role="tab" id="tab-optics" aria-selected="false" aria-controls="panel-optics">
+        <span class="station-num">02</span>
+        <span>
+          <span class="station-tab-title" id="tab2-title">Simulador Óptico y Refracción</span>
+          <span class="station-tab-desc" id="tab2-desc">Trazado de rayos, ametropías y lentes correctoras</span>
+        </span>
+      </button>
+
+      <button class="station-tab" role="tab" id="tab-pathology" aria-selected="false" aria-controls="panel-pathology">
+        <span class="station-num">03</span>
+        <span>
+          <span class="station-tab-title" id="tab3-title">Cámara de Visión y Patologías</span>
+          <span class="station-tab-desc" id="tab3-desc">Simulación clínica de visión y comparación directa</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- ========================================================================
+         STATION 1: ANATOMICAL SCANNER
+         ======================================================================== -->
+    <section class="station-panel active" id="panel-anatomy" role="tabpanel" aria-labelledby="tab-anatomy">
+      <div class="lab-grid">
+        <div class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title" id="anat-canvas-title">Corte Sagital y Disección Multicapa del Globo Ocular</h2>
+            <span class="card-tag" id="anat-hit-hint">Haz clic en una estructura</span>
+          </div>
+
+          <div class="canvas-frame canvas-anatomy">
+            <canvas id="anatomy-canvas"></canvas>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="dissection-slider" id="lbl-dissection">Disección de Capas Externas a Internas (Esclerótica ➔ Coroides ➔ Retina)</label>
+              <span class="control-value" id="val-dissection">25%</span>
+            </div>
+            <input type="range" id="dissection-slider" min="0" max="100" step="1" value="25" />
+          </div>
+
+          <div class="toggle-row">
+            <label class="switch-pill">
+              <input type="checkbox" id="toggle-labels" checked />
+              <span id="lbl-toggle-labels">Etiquetas anatómicas</span>
+            </label>
+            <label class="switch-pill">
+              <input type="checkbox" id="toggle-axes" checked />
+              <span id="lbl-toggle-axes">Eje óptico y visual</span>
+            </label>
+            <button class="chip-btn" type="button" id="btn-reset-anatomy" style="margin-left:auto;">Restablecer vista</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title" id="anat-ref-title">Ficha Médica de Referencia</h2>
+            <span class="card-tag">Histología &amp; Clínica</span>
+          </div>
+
+          <div class="chip-grid" id="structure-chips" role="group" aria-label="Anatomical structures"></div>
+
+          <div class="med-card" id="structure-detail-card">
+            <div class="med-structure-header">
+              <div>
+                <h3 class="med-structure-name" id="detail-name">Fóvea Central</h3>
+                <span class="med-latin" id="detail-latin">Fovea centralis retinae</span>
+              </div>
+              <span class="card-tag" id="detail-layer-tag">Retina sensorial</span>
+            </div>
+
+            <div>
+              <p class="med-section-title" id="lbl-histology">Histología y Anatomía</p>
+              <p class="med-text" id="detail-histology"></p>
+            </div>
+
+            <div>
+              <p class="med-section-title" id="lbl-physiology">Función Fisiológica y Óptica</p>
+              <p class="med-text" id="detail-physiology"></p>
+            </div>
+
+            <div>
+              <p class="med-section-title" id="lbl-clinical">Relevancia Clínica</p>
+              <p class="med-text" id="detail-clinical"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         STATION 2: OPTICAL & REFRACTION SIMULATOR
+         ======================================================================== -->
+    <section class="station-panel" id="panel-optics" role="tabpanel" aria-labelledby="tab-optics">
+      <div class="lab-grid">
+        <div class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title" id="opt-canvas-title">Banco Óptico Sagital — Refracción y Convergencia</h2>
+            <span class="status-pill status-ok" id="opt-status-badge">Emetropía · Enfoque en Retina</span>
+          </div>
+
+          <div class="canvas-frame canvas-optics">
+            <canvas id="optics-canvas"></canvas>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label" id="lbl-metric-error">Error Refractivo Est.</div>
+              <div class="metric-val" id="metric-error">0.00 D</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label" id="lbl-metric-focus">Plano Focal vs. Retina</div>
+              <div class="metric-val" id="metric-focus">0.0 mm</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label" id="lbl-metric-power">Potencia Total Ocular</div>
+              <div class="metric-val" id="metric-power">~58.6 D</div>
+            </div>
+          </div>
+
+          <div class="acuity-strip">
+            <div>
+              <div class="med-section-title" id="lbl-acuity-preview">Simulación de Agudeza Visual (Optotipo)</div>
+              <div class="med-text" id="acuity-note" style="color: var(--text-secondary); font-size: 0.78rem;">Resolución óptima en fóvea</div>
+            </div>
+            <div class="acuity-sample" id="acuity-sample">E F P T O Z</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title" id="opt-controls-title">Parámetros Ópticos y Corrección</h2>
+            <button class="chip-btn" type="button" id="btn-reset-optics">Emetropía (0 D)</button>
+          </div>
+
+          <div class="control-group">
+            <span class="med-section-title" id="lbl-presets">Condiciones Clínicas Predefinidas</span>
+            <div class="chip-grid" id="optics-presets">
+              <button class="chip-btn active" data-preset="emmetropia" id="preset-emmetropia">Emetropía</button>
+              <button class="chip-btn" data-preset="myopia" id="preset-myopia">Miopía</button>
+              <button class="chip-btn" data-preset="hyperopia" id="preset-hyperopia">Hipermetropía</button>
+              <button class="chip-btn" data-preset="astigmatism" id="preset-astigmatism">Astigmatismo</button>
+              <button class="chip-btn" data-preset="presbyopia" id="preset-presbyopia">Presbicia</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="axial-slider" id="lbl-axial">Longitud Axial del Globo Ocular</label>
+              <span class="control-value" id="val-axial">24.0 mm</span>
+            </div>
+            <input type="range" id="axial-slider" min="20.0" max="28.0" step="0.1" value="24.0" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="lens-power-slider" id="lbl-lens-power">Acomodación / Potencia del Cristalino</label>
+              <span class="control-value" id="val-lens-power">+19.0 D</span>
+            </div>
+            <input type="range" id="lens-power-slider" min="12.0" max="28.0" step="0.5" value="19.0" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="corrective-slider" id="lbl-corrective">Lente Correctora Oftálmica</label>
+              <span class="control-value" id="val-corrective">0.00 D</span>
+            </div>
+            <input type="range" id="corrective-slider" min="-8.0" max="8.0" step="0.25" value="0.00" />
+          </div>
+
+          <div class="med-card">
+            <p class="med-section-title" id="lbl-opt-explanation">Explicación Física y Clínica</p>
+            <p class="med-text" id="optics-explanation"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         STATION 3: PATHOLOGY & PATIENT VISION CAMERA
+         ======================================================================== -->
+    <section class="station-panel" id="panel-pathology" role="tabpanel" aria-labelledby="tab-pathology">
+      <div class="lab-grid">
+        <div class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title" id="path-canvas-title">Cámara Clínica de Percepción Visual</h2>
+            <span class="card-tag" id="path-split-badge">Comparación: Normal vs. Patología</span>
+          </div>
+
+          <div class="canvas-frame canvas-pathology">
+            <canvas id="pathology-canvas"></canvas>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="split-slider" id="lbl-split">Cortina Comparativa (Izquierda: Simulación Patológica · Derecha: Visión Normal)</label>
+              <span class="control-value" id="val-split">50%</span>
+            </div>
+            <input type="range" id="split-slider" min="0" max="100" step="1" value="50" />
+          </div>
+
+          <div class="swatch-compare" aria-label="Color channel reference">
+            <div class="swatch-cell">
+              <div class="swatch-split">
+                <div class="swatch-half" style="background:#dc2626"></div>
+                <div class="swatch-half" id="sim-swatch-red" style="background:#dc2626"></div>
+              </div>
+              <div class="swatch-name">Protan / Rojo</div>
+            </div>
+            <div class="swatch-cell">
+              <div class="swatch-split">
+                <div class="swatch-half" style="background:#16a34a"></div>
+                <div class="swatch-half" id="sim-swatch-green" style="background:#16a34a"></div>
+              </div>
+              <div class="swatch-name">Deutan / Verde</div>
+            </div>
+            <div class="swatch-cell">
+              <div class="swatch-split">
+                <div class="swatch-half" style="background:#2563eb"></div>
+                <div class="swatch-half" id="sim-swatch-blue" style="background:#2563eb"></div>
+              </div>
+              <div class="swatch-name">Tritan / Azul</div>
+            </div>
+            <div class="swatch-cell">
+              <div class="swatch-split">
+                <div class="swatch-half" style="background:#eab308"></div>
+                <div class="swatch-half" id="sim-swatch-yellow" style="background:#eab308"></div>
+              </div>
+              <div class="swatch-name">Amarillo / Contraste</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title" id="path-controls-title">Selector de Condición Ocular</h2>
+            <button class="chip-btn" type="button" id="btn-reset-pathology">Visión Normal</button>
+          </div>
+
+          <div class="chip-grid" id="pathology-list">
+            <button class="chip-btn active" data-path="normal" id="path-btn-normal">Normal</button>
+            <button class="chip-btn" data-path="cataract" id="path-btn-cataract">Cataratas</button>
+            <button class="chip-btn" data-path="glaucoma" id="path-btn-glaucoma">Glaucoma</button>
+            <button class="chip-btn" data-path="protanopia" id="path-btn-protanopia">Protanopía</button>
+            <button class="chip-btn" data-path="deuteranopia" id="path-btn-deuteranopia">Deuteranopía</button>
+            <button class="chip-btn" data-path="tritanopia" id="path-btn-tritanopia">Tritanopía</button>
+            <button class="chip-btn" data-path="amd" id="path-btn-amd">Degeneración Macular</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="severity-slider" id="lbl-severity">Severidad / Progresión Clínica</label>
+              <span class="control-value" id="val-severity">55%</span>
+            </div>
+            <input type="range" id="severity-slider" min="0" max="100" step="1" value="55" />
+          </div>
+
+          <div class="med-card">
+            <div class="med-structure-header">
+              <div>
+                <h3 class="med-structure-name" id="path-detail-title">Visión Normal (Emétrope)</h3>
+                <span class="med-latin" id="path-detail-sub">Función retiniana y medios transparentes íntegros</span>
+              </div>
+              <span class="card-tag" id="path-detail-tag">Fisiológico</span>
+            </div>
+            <div>
+              <p class="med-section-title" id="lbl-path-mechanism">Mecanismo Fisiopatológico</p>
+              <p class="med-text" id="path-detail-mechanism"></p>
+            </div>
+            <div>
+              <p class="med-section-title" id="lbl-path-signs">Hallazgos Clínicos y Signos de Alarma</p>
+              <p class="med-text" id="path-detail-signs"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="clinical-footer">
+      <div id="footer-note">OcularLab — Herramienta educativa de anatomía ocular, óptica fisiológica y simulación patológica.</div>
+      <a class="signature" href="https://dev.to/magopredator" target="_blank" rel="noopener noreferrer">
+        <span class="sig-author">MagoPredator</span> <span class="sig-country">SPAIN</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    /* ========================================================================
+       1. TRILINGUAL DICTIONARY & MEDICAL KNOWLEDGE BASE (ES / EN / FR)
+       ======================================================================== */
+    const I18N = {
+      es: {
+        badge: 'Medicina · Óptica · Patología',
+        subtitle: 'Laboratorio visual interactivo de anatomía ocular, refracción y patologías clínicas',
+        themeLight: 'Claro',
+        themeDark: 'Oscuro',
+        tab1Title: 'Escáner Anatómico 3D',
+        tab1Desc: 'Disección multicapa y ficha histofisiológica',
+        tab2Title: 'Simulador Óptico y Refracción',
+        tab2Desc: 'Trazado de rayos, ametropías y lentes correctoras',
+        tab3Title: 'Cámara de Visión y Patologías',
+        tab3Desc: 'Simulación clínica de visión y comparación directa',
+        anatCanvasTitle: 'Corte Sagital y Disección Multicapa del Globo Ocular',
+        anatHitHint: 'Haz clic en una estructura',
+        lblDissection: 'Disección de Capas Externas a Internas (Esclerótica ➔ Coroides ➔ Retina)',
+        lblToggleLabels: 'Etiquetas anatómicas',
+        lblToggleAxes: 'Eje óptico y visual',
+        resetView: 'Restablecer vista',
+        anatRefTitle: 'Ficha Médica de Referencia',
+        lblHistology: 'Histología y Anatomía',
+        lblPhysiology: 'Función Fisiológica y Óptica',
+        lblClinical: 'Relevancia Clínica',
+        optCanvasTitle: 'Banco Óptico Sagital — Refracción y Convergencia',
+        lblMetricError: 'Error Refractivo Est.',
+        lblMetricFocus: 'Plano Focal vs. Retina',
+        lblMetricPower: 'Potencia Total Ocular',
+        lblAcuityPreview: 'Simulación de Agudeza Visual (Optotipo)',
+        optControlsTitle: 'Parámetros Ópticos y Corrección',
+        lblPresets: 'Condiciones Clínicas Predefinidas',
+        lblAxial: 'Longitud Axial del Globo Ocular',
+        lblLensPower: 'Acomodación / Potencia del Cristalino',
+        lblCorrective: 'Lente Correctora Oftálmica',
+        lblOptExplanation: 'Explicación Física y Clínica',
+        pathCanvasTitle: 'Cámara Clínica de Percepción Visual',
+        pathSplitBadge: 'Comparación: Normal vs. Patología',
+        lblSplit: 'Cortina Comparativa (Izquierda: Simulación Patológica · Derecha: Visión Normal)',
+        pathControlsTitle: 'Selector de Condición Ocular',
+        lblSeverity: 'Severidad / Progresión Clínica',
+        lblPathMechanism: 'Mecanismo Fisiopatológico',
+        lblPathSigns: 'Hallazgos Clínicos y Signos de Alarma',
+        footerNote: 'OcularLab — Herramienta educativa de anatomía ocular, óptica fisiológica y simulación patológica.',
+        presets: {
+          emmetropia: 'Emetropía',
+          myopia: 'Miopía',
+          hyperopia: 'Hipermetropía',
+          astigmatism: 'Astigmatismo',
+          presbyopia: 'Presbicia'
+        },
+        pathNames: {
+          normal: 'Normal',
+          cataract: 'Cataratas',
+          glaucoma: 'Glaucoma',
+          protanopia: 'Protanopía',
+          deuteranopia: 'Deuteranopía',
+          tritanopia: 'Tritanopía',
+          amd: 'Degeneración Macular'
+        }
+      },
+      en: {
+        badge: 'Medicine · Optics · Pathology',
+        subtitle: 'Interactive visual laboratory for ocular anatomy, refraction, and clinical pathologies',
+        themeLight: 'Light',
+        themeDark: 'Dark',
+        tab1Title: '3D Anatomical Scanner',
+        tab1Desc: 'Multi-layer dissection & histophysiological card',
+        tab2Title: 'Optical & Refraction Simulator',
+        tab2Desc: 'Ray tracing, refractive errors & corrective lenses',
+        tab3Title: 'Vision & Pathology Camera',
+        tab3Desc: 'Clinical vision simulation & split comparison',
+        anatCanvasTitle: 'Sagittal Cross-Section & Multi-Layer Ocular Dissection',
+        anatHitHint: 'Click any structure',
+        lblDissection: 'Outer-to-Inner Layer Dissection (Sclera ➔ Choroid ➔ Retina)',
+        lblToggleLabels: 'Anatomical labels',
+        lblToggleAxes: 'Optical & visual axes',
+        resetView: 'Reset view',
+        anatRefTitle: 'Medical Reference Card',
+        lblHistology: 'Histology & Anatomy',
+        lblPhysiology: 'Physiological & Optical Role',
+        lblClinical: 'Clinical Relevance',
+        optCanvasTitle: 'Sagittal Optical Bench — Refraction & Convergence',
+        lblMetricError: 'Est. Refractive Error',
+        lblMetricFocus: 'Focal Plane vs. Retina',
+        lblMetricPower: 'Total Ocular Power',
+        lblAcuityPreview: 'Visual Acuity Preview (Snellen Chart)',
+        optControlsTitle: 'Optical Parameters & Correction',
+        lblPresets: 'Clinical Presets',
+        lblAxial: 'Axial Length of Eyeball',
+        lblLensPower: 'Crystalline Lens Accommodation / Power',
+        lblCorrective: 'Ophthalmic Corrective Lens',
+        lblOptExplanation: 'Physical & Clinical Explanation',
+        pathCanvasTitle: 'Clinical Vision Perception Camera',
+        pathSplitBadge: 'Split View: Pathology vs. Normal',
+        lblSplit: 'Comparison Curtain (Left: Pathology Simulation · Right: Normal Vision)',
+        pathControlsTitle: 'Ocular Condition Selector',
+        lblSeverity: 'Severity / Clinical Progression',
+        lblPathMechanism: 'Pathophysiological Mechanism',
+        lblPathSigns: 'Clinical Findings & Red Flags',
+        footerNote: 'OcularLab — Educational tool for ocular anatomy, physiological optics, and pathology simulation.',
+        presets: {
+          emmetropia: 'Emmetropia',
+          myopia: 'Myopia',
+          hyperopia: 'Hyperopia',
+          astigmatism: 'Astigmatism',
+          presbyopia: 'Presbyopia'
+        },
+        pathNames: {
+          normal: 'Normal',
+          cataract: 'Cataract',
+          glaucoma: 'Glaucoma',
+          protanopia: 'Protanopia',
+          deuteranopia: 'Deuteranopia',
+          tritanopia: 'Tritanopia',
+          amd: 'Macular Degeneration'
+        }
+      },
+      fr: {
+        badge: 'Médecine · Optique · Pathologie',
+        subtitle: 'Laboratoire visuel interactif d’anatomie oculaire, réfraction et pathologies cliniques',
+        themeLight: 'Clair',
+        themeDark: 'Sombre',
+        tab1Title: 'Scanner Anatomique 3D',
+        tab1Desc: 'Dissection multicouche et fiche histophysiologique',
+        tab2Title: 'Simulateur Optique & Réfraction',
+        tab2Desc: 'Tracé de rayons, amétropies et verres correcteurs',
+        tab3Title: 'Caméra de Vision & Pathologies',
+        tab3Desc: 'Simulation clinique de la vision et comparaison directe',
+        anatCanvasTitle: 'Coupe Sagittale et Dissection Multicouche du Globe Oculaire',
+        anatHitHint: 'Cliquez sur une structure',
+        lblDissection: 'Dissection des Couches Externes vers Internes (Sclère ➔ Choroïde ➔ Rétine)',
+        lblToggleLabels: 'Étiquettes anatomiques',
+        lblToggleAxes: 'Axes optique et visuel',
+        resetView: 'Réinitialiser',
+        anatRefTitle: 'Fiche Médicale de Référence',
+        lblHistology: 'Histologie et Anatomie',
+        lblPhysiology: 'Rôle Physiologique et Optique',
+        lblClinical: 'Pertinence Clinique',
+        optCanvasTitle: 'Banc Optique Sagittal — Réfraction et Convergence',
+        lblMetricError: 'Erreur Réfractive Est.',
+        lblMetricFocus: 'Plan Focal vs. Rétine',
+        lblMetricPower: 'Puissance Oculaire Totale',
+        lblAcuityPreview: 'Aperçu d’Acuité Visuelle (Optotype)',
+        optControlsTitle: 'Paramètres Optiques et Correction',
+        lblPresets: 'Conditions Cliniques Prédéfinies',
+        lblAxial: 'Longueur Axiale du Globe Oculaire',
+        lblLensPower: 'Accommodation / Puissance du Cristallin',
+        lblCorrective: 'Verre Correcteur Ophtalmique',
+        lblOptExplanation: 'Explication Physique et Clinique',
+        pathCanvasTitle: 'Caméra Clinique de Perception Visuelle',
+        pathSplitBadge: 'Comparaison : Pathologie vs. Normal',
+        lblSplit: 'Rideau Comparatif (Gauche : Pathologie · Droite : Vision Normale)',
+        pathControlsTitle: 'Sélecteur de Condition Oculaire',
+        lblSeverity: 'Sévérité / Progression Clinique',
+        lblPathMechanism: 'Mécanisme Physiopathologique',
+        lblPathSigns: 'Signes Cliniques et Signaux d’Alerte',
+        footerNote: 'OcularLab — Outil éducatif d’anatomie oculaire, d’optique physiologique et de pathologie.',
+        presets: {
+          emmetropia: 'Emmétropie',
+          myopia: 'Myopie',
+          hyperopia: 'Hypermétropie',
+          astigmatism: 'Astigmatisme',
+          presbyopia: 'Presbytie'
+        },
+        pathNames: {
+          normal: 'Normal',
+          cataract: 'Cataracte',
+          glaucoma: 'Glaucome',
+          protanopia: 'Protanopie',
+          deuteranopia: 'Deutéranopie',
+          tritanopia: 'Tritanopie',
+          amd: 'Dégénérescence Maculaire'
+        }
+      }
+    };
+
+    const ANATOMY_DATA = {
+      fovea: {
+        layerTag: { es: 'Retina sensorial', en: 'Sensory retina', fr: 'Rétine sensorielle' },
+        name: { es: 'Mácula y Fóvea Central', en: 'Macula & Fovea Centralis', fr: 'Macula et Fovéa Centrale' },
+        latin: 'Macula lutea · Fovea centralis',
+        histology: {
+          es: 'Depresión central de ~1.5 mm en la retina posterior donde las capas internas se desplazan lateralmente, dejando una concentración extrema de conos largos y medios (sin bastones en el centro) y pigmento xantofílico.',
+          en: 'Central pit (~1.5 mm) in the posterior retina where inner retinal layers are displaced aside, packing high-density cones (rod-free center) and xanthophyll pigment.',
+          fr: 'Dépression centrale (~1,5 mm) de la rétine postérieure où les couches internes sont écartées, concentrant des cônes denses (sans bâtonnets au centre) et des pigments xanthophylles.'
+        },
+        physiology: {
+          es: 'Proporciona la máxima agudeza visual de alta resolución espacial y percepción fina del color bajo condiciones fotópicas (iluminación diurna).',
+          en: 'Delivers peak spatial visual acuity and fine chromatic discrimination under photopic (daylight) illumination.',
+          fr: 'Assure l’acuité visuelle spatiale maximale et la discrimination chromatique fine en vision photopique.'
+        },
+        clinical: {
+          es: 'Su afectación provoca pérdida de visión central y lectura (p. ej., degeneración macular asociada a la edad, edema macular diabético o agujero macular).',
+          en: 'Damage causes central vision and reading loss (e.g., age-related macular degeneration, diabetic macular edema, or macular hole).',
+          fr: 'Son atteinte entraîne une baisse de vision centrale et de la lecture (DMLA, œdème maculaire diabétique, trou maculaire).'
+        }
+      },
+      cornea: {
+        layerTag: { es: 'Túnica fibrosa anterior', en: 'Anterior fibrous tunic', fr: 'Tunique fibreuse antérieure' },
+        name: { es: 'Córnea', en: 'Cornea', fr: 'Cornée' },
+        latin: 'Cornea (n ~ 1.376)',
+        histology: {
+          es: 'Estructura avascular y transparente compuesta por cinco capas: epitelio escamoso estratificado no queratinizado, membrana de Bowman, estroma colágeno ordenado (~90%), membrana de Descemet y endotelio.',
+          en: 'Avascular, transparent dome comprising five layers: stratified non-keratinized squamous epithelium, Bowman layer, ordered collagen stroma (~90%), Descemet membrane, and endothelium.',
+          fr: 'Dôme transparent et avasculaire à cinq couches : épithélium pavimenteux stratifié, membrane de Bowman, stroma collagène organisé (~90 %), membrane de Descemet et endothélium.'
+        },
+        physiology: {
+          es: 'Aporta aproximadamente dos tercios (~40–43 D) del poder refractivo total del ojo debido a la gran diferencia de índice refractivo entre el aire (n = 1.00) y el tejido corneal (n ≈ 1.376).',
+          en: 'Provides roughly two-thirds (~40–43 D) of total ocular refractive power due to the refractive index step from air (n = 1.00) to cornea (n ≈ 1.376).',
+          fr: 'Fournit environ deux tiers (~40–43 D) de la puissance réfractive totale de l’œil grâce au saut d’indice entre l’air et la cornée (n ≈ 1,376).'
+        },
+        clinical: {
+          es: 'El queratocono produce adelgazamiento y ectasia cónica con astigmatismo irregular; el edema corneal refleja disfunción de la bomba endotelial.',
+          en: 'Keratoconus causes thinning and conical ectasia with irregular astigmatism; corneal edema reflects endothelial pump dysfunction.',
+          fr: 'Le kératocône entraîne une ectasie conique et un astigmatisme irrégulier ; l’œdème cornéen traduit une défaillance endothéliale.'
+        }
+      },
+      iris: {
+        layerTag: { es: 'Úvea anterior', en: 'Anterior uvea', fr: 'Uvée antérieure' },
+        name: { es: 'Iris y Pupila', en: 'Iris & Pupil', fr: 'Iris et Pupille' },
+        latin: 'Iris · Pupilla',
+        histology: {
+          es: 'Diafragma pigmentado y vascularizado con estroma, epitelio posterior pigmentado, músculo esfínter de la pupila (inervación parasimpática, NC III) y músculo dilatador (simpático).',
+          en: 'Pigmented vascular diaphragm with stroma, posterior pigment epithelium, sphincter pupillae (parasympathetic, CN III), and dilator pupillae (sympathetic).',
+          fr: 'Diaphragme pigmenté et vascularisé comprenant stroma, épithélium postérieur, sphincter de la pupille (parasympathique, NC III) et dilatateur (sympathique).'
+        },
+        physiology: {
+          es: 'Regula la cantidad de luz que alcanza la retina (1.5 a 8 mm de diámetro pupilar), reduce la aberración esférica y aumenta la profundidad de foco en miosis.',
+          en: 'Regulates retinal irradiance (1.5–8 mm pupil diameter), reduces spherical aberration, and increases depth of field during miosis.',
+          fr: 'Régule le flux lumineux vers la rétine (diamètre de 1,5 à 8 mm), réduit l’aberration sphérique et augmente la profondeur de champ.'
+        },
+        clinical: {
+          es: 'La anisocoria y los defectos pupilares aferentes relativos (pupila de Marcus Gunn) orientan hacia lesiones neurológicas o de la vía óptica.',
+          en: 'Anisocoria and relative afferent pupillary defects (Marcus Gunn pupil) point toward neurologic or optic pathway lesions.',
+          fr: 'L’anisocorie et le déficit pupillaire afférent relatif (pupille de Marcus Gunn) orientent vers une atteinte des voies optiques.'
+        }
+      },
+      lens: {
+        layerTag: { es: 'Medio refractivo acomodativo', en: 'Accommodative refractive media', fr: 'Milieu réfractif accommodatif' },
+        name: { es: 'Cristalino', en: 'Crystalline Lens', fr: 'Cristallin' },
+        latin: 'Lens crystallina',
+        histology: {
+          es: 'Estructura biconvexa, elástica y transparente suspendida por las fibras zonulares (zónula de Zinn) al cuerpo ciliar; rodea un núcleo central denso y una corteza con fibras cristalinas dispuestas en capas.',
+          en: 'Biconvex, elastic, transparent lens suspended from the ciliary body by zonular fibers (zonule of Zinn), featuring a dense central nucleus and layered cortex.',
+          fr: 'Lentille biconvexe, élastique et transparente suspendue au corps ciliaire par la zonule de Zinn, avec noyau central dense et cortex stratifié.'
+        },
+        physiology: {
+          es: 'Aporta ~15–20 D en reposo y modifica su curvatura mediante la acomodación del músculo ciliar para enfocar objetos cercanos en la retina.',
+          en: 'Contributes ~15–20 D at rest and alters curvature via ciliary muscle accommodation to focus near objects onto the retina.',
+          fr: 'Apporte ~15–20 D au repos et modifie sa courbure par accommodation ciliaire pour la vision de près.'
+        },
+        clinical: {
+          es: 'La pérdida de elasticidad con la edad causa presbicia; la opacificación progresiva del cristalino constituye la catarata.',
+          en: 'Age-related loss of elasticity causes presbyopia; progressive lens opacification defines cataract.',
+          fr: 'La perte d’élasticité liée à l’âge provoque la presbytie ; l’opacification du cristallin définit la cataracte.'
+        }
+      },
+      vitreous: {
+        layerTag: { es: 'Cámara posterior', en: 'Posterior segment', fr: 'Segment postérieur' },
+        name: { es: 'Humor Vítreo', en: 'Vitreous Humor', fr: 'Humeur Vitrée' },
+        latin: 'Corpus vitreum',
+        histology: {
+          es: 'Gel extracelular transparente (~98–99% agua) atravesado por una red fina de fibrillas de colágeno tipo II, IX y V/XI y moléculas de ácido hialurónico.',
+          en: 'Transparent extracellular gel (~98–99% water) structured by a fine meshwork of type II, IX, and V/XI collagen fibrils and hyaluronic acid.',
+          fr: 'Gel extracellulaire transparent (~98–99 % d’eau) structuré par un réseau de fibrilles de collagène et d’acide hyaluronique.'
+        },
+        physiology: {
+          es: 'Mantiene la turgencia y forma esférica del globo ocular, amortigua impactos mecánicos y transmite la luz sin dispersión significativa en estado sano.',
+          en: 'Maintains spherical globe turgor, buffers mechanical shocks, and transmits light without major scatter when healthy.',
+          fr: 'Maintient la turgescence sphérique du globe, amortit les chocs mécaniques et assure une transmission optique transparente.'
+        },
+        clinical: {
+          es: 'La licuefacción y el desprendimiento vítreo posterior generan miodesopsias ("moscas volantes") y fotopsias; la tracción puede predisponer a desgarro retiniano.',
+          en: 'Vitreous liquefaction and posterior detachment cause floaters and photopsias; traction can predispose to retinal tear.',
+          fr: 'Le décollement postérieur du vitré entraîne myodésopsies et phosphènes ; une traction peut favoriser une déchirure rétinienne.'
+        }
+      },
+      sclera: {
+        layerTag: { es: 'Túnica fibrosa externa', en: 'Outer fibrous tunic', fr: 'Tunique fibreuse externe' },
+        name: { es: 'Esclerótica', en: 'Sclera', fr: 'Sclère' },
+        latin: 'Sclera',
+        histology: {
+          es: 'Tejido conectivo denso irregular formado por haces entrelazados de colágeno tipo I de diámetro variable y fibras elásticas, perforado posteriormente por la lámina cribosa.',
+          en: 'Dense irregular connective tissue of interwoven type I collagen bundles of varied diameter and elastic fibers, perforated posteriorly at the lamina cribrosa.',
+          fr: 'Tissu conjonctif dense irrégulier de faisceaux de collagène de type I entrecroisés et fibres élastiques, perforé à la lame criblée.'
+        },
+        physiology: {
+          es: 'Constituye el esqueleto fibroso protector del ojo, resiste la presión intraocular y sirve como inserción anatómica para los seis músculos extraoculares.',
+          en: 'Forms the protective fibrous shell of the eye, resists intraocular pressure, and provides insertion sites for the six extraocular muscles.',
+          fr: 'Constitue l’enveloppe fibreuse protectrice, résiste à la pression intraoculaire et reçoit l’insertion des muscles extraoculaires.'
+        },
+        clinical: {
+          es: 'La escleritis produce dolor ocular profundo característico y enrojecimiento violáceo; la ictericia escleral revela hiperbilirrubinemia sistémica.',
+          en: 'Scleritis causes deep boring ocular pain and violaceous injection; scleral icterus signals systemic hyperbilirubinemia.',
+          fr: 'La sclérite provoque une douleur profonde et une rougeur violacée ; l’ictère scléral signe une hyperbilirubinémie.'
+        }
+      },
+      choroid: {
+        layerTag: { es: 'Túnica vascular media', en: 'Middle vascular tunic', fr: 'Tunique vasculaire moyenne' },
+        name: { es: 'Coroides', en: 'Choroid', fr: 'Choroïde' },
+        latin: 'Choroidea',
+        histology: {
+          es: 'Capa altamente vascularizada y pigmentada entre la esclerótica y la membrana de Bruch; incluye la coriocapilar fenestrada interna y vasos de mediano/gran calibre (capas de Sattler y Haller).',
+          en: 'Highly vascularized, pigmented layer between sclera and Bruch membrane, containing the fenestrated choriocapillaris and Sattler/Haller vessel layers.',
+          fr: 'Couche très vascularisée et pigmentée entre sclère et membrane de Bruch, comprenant la choriocapillaire et les couches de Sattler et Haller.'
+        },
+        physiology: {
+          es: 'Nutre y oxigena las capas externas de la retina (fotorreceptores y EPR) y absorbe la luz dispersa gracias a su abundancia de melanina.',
+          en: 'Supplies oxygen and nutrients to the outer retina (photoreceptors and RPE) and absorbs stray light via abundant melanin.',
+          fr: 'Assure la nutrition et l’oxygénation de la rétine externe et absorbe la lumière parasite grâce à la mélanine.'
+        },
+        clinical: {
+          es: 'Presenta el mayor flujo sanguíneo por gramo de tejido del organismo; su inflamación o neovascularización compromete severamente la función fotorreceptora.',
+          en: 'Exhibits the highest blood flow per gram of tissue in the body; inflammation or neovascularization severely threatens photoreceptor function.',
+          fr: 'Présente le plus haut débit sanguin par gramme de tissu ; l’inflammation ou la néovascularisation menace les photorécepteurs.'
+        }
+      },
+      retina: {
+        layerTag: { es: 'Túnica nerviosa interna', en: 'Inner nervous tunic', fr: 'Tunique nerveuse interne' },
+        name: { es: 'Retina Neurosensorial', en: 'Neurosensory Retina', fr: 'Rétine Neurosensorielle' },
+        latin: 'Retina (Stratum nervosum)',
+        histology: {
+          es: 'Tejido neuroectodérmico estratificado en diez capas desde el epitelio pigmentario (EPR) hasta la membrana limitante interna, con bastones (visión escotópica) y conos (visión fotópica y color).',
+          en: 'Neuroectodermal tissue organized into ten layers from retinal pigment epithelium (RPE) to inner limiting membrane, containing rods (scotopic) and cones (photopic/color).',
+          fr: 'Tissu neuroectodermique stratifié en dix couches de l’épithélium pigmentaire à la limitante interne, avec bâtonnets (scotopique) et cônes (photopique/couleur).'
+        },
+        physiology: {
+          es: 'Convierte fotones en señales electroquímicas mediante fototransducción (rodopsina y opsinas) y realiza el primer procesamiento sináptico hacia las células ganglionares.',
+          en: 'Transduces photons into electrochemical signals via phototransduction (rhodopsin and opsins) and initiates retinal processing toward ganglion cells.',
+          fr: 'Convertit les photons en signaux électrochimiques par phototransduction et amorce le traitement neuronal vers les cellules ganglionnaires.'
+        },
+        clinical: {
+          es: 'El desprendimiento de retina o la oclusión vascular retiniana requieren valoración oftalmológica urgente para preservar el campo visual.',
+          en: 'Retinal detachment or retinal vascular occlusion requires urgent ophthalmic evaluation to preserve visual field.',
+          fr: 'Le décollement de rétine ou l’occlusion vasculaire rétinienne nécessite une prise en charge ophtalmologique urgente.'
+        }
+      },
+      opticNerve: {
+        layerTag: { es: 'Vía visual aferente', en: 'Afferent visual pathway', fr: 'Voie visuelle afférente' },
+        name: { es: 'Nervio Óptico y Papila', en: 'Optic Nerve & Optic Disc', fr: 'Nerf Optique et Papille' },
+        latin: 'Nervus opticus (NC II)',
+        histology: {
+          es: 'Haz de ~1.0–1.2 millones de axones de células ganglionares retinianas que convergen en la papila óptica (punto ciego fisiológico, sin fotorreceptores) y se mielinizan por oligodendrocitos tras cruzar la lámina cribosa.',
+          en: 'Bundle of ~1.0–1.2 million retinal ganglion cell axons converging at the optic disc (physiological blind spot, lacking photoreceptors) and myelinated by oligodendrocytes past the lamina cribrosa.',
+          fr: 'Faisceau d’environ 1,0–1,2 million d’axones ganglionnaires convergeant vers la papille optique (tache aveugle physiologique), myélinisés par des oligodendrocytes.'
+        },
+        physiology: {
+          es: 'Conduce los potenciales de acción visuales hacia el núcleo geniculado lateral (NGL) del tálamo y fibras colaterales hacia el área pretectal para el reflejo fotomotor.',
+          en: 'Transmits visual action potentials to the lateral geniculate nucleus (LGN) of the thalamus and pretectal fibers mediating the pupillary light reflex.',
+          fr: 'Conduit les potentiels d’action visuels vers le corps genouillé latéral et les fibres prétectales du réflexe photomoteur.'
+        },
+        clinical: {
+          es: 'El edema de papila (papiledema) sugiere hipertensión intracraneal; el aumento de la excavación papilar es característico de neuropatía óptica glaucomatosa.',
+          en: 'Optic disc edema (papilledema) suggests raised intracranial pressure; increased cup-to-disc ratio characterizes glaucomatous optic neuropathy.',
+          fr: 'L’œdème papillaire évoque une hypertension intracrânienne ; l’excavation papillaire accrue caractérise le glaucome.'
+        }
+      }
+    };
+
+    const PATHOLOGY_DETAILS = {
+      normal: {
+        tag: { es: 'Fisiológico', en: 'Physiological', fr: 'Physiologique' },
+        title: { es: 'Visión Normal (Emétrope)', en: 'Normal Vision (Emmetropic)', fr: 'Vision Normale (Emmétrope)' },
+        sub: { es: 'Medios transparentes, campo íntegro y tricromacia', en: 'Clear media, intact visual field & trichromacy', fr: 'Milieux clairs, champ intact et trichromatie' },
+        mechanism: {
+          es: 'La luz atraviesa córnea, humor acuoso, cristalino y vítreo sin dispersión anómala, enfocándose sobre la retina. Tres clases de conos (L, M, S) permiten discriminación cromática completa.',
+          en: 'Light passes through cornea, aqueous humor, lens, and vitreous without abnormal scatter to focus on the retina. Three cone classes (L, M, S) support full trichromatic vision.',
+          fr: 'La lumière traverse cornée, humeur aqueuse, cristallin et vitré sans diffusion anormale ; trois types de cônes (L, M, S) assurent la trichromatie.'
+        },
+        signs: {
+          es: 'Agudeza visual conservada, sensibilidad al contraste óptima, campo visual periférico completo y percepción cromática sin alteraciones.',
+          en: 'Preserved visual acuity, optimal contrast sensitivity, full peripheral visual field, and intact color discrimination.',
+          fr: 'Acuité visuelle conservée, contraste optimal, champ visuel périphérique complet et vision des couleurs normale.'
+        }
+      },
+      cataract: {
+        tag: { es: 'Cristalino', en: 'Crystalline lens', fr: 'Cristallin' },
+        title: { es: 'Catarata', en: 'Cataract', fr: 'Cataracte' },
+        sub: { es: 'Opacificación y dispersión de la luz en el cristalino', en: 'Lens opacification & forward light scatter', fr: 'Opacification et diffusion lumineuse cristallinienne' },
+        mechanism: {
+          es: 'La desnaturalización y agregación de proteínas cristalinas (alfa, beta y gamma cristalinas) y el pigmento brunescente dispersan la luz entrante, reducen el contraste y atenúan longitudes de onda cortas (azules).',
+          en: 'Denaturation and aggregation of lens crystallin proteins and brunescent pigment scatter incoming light, degrade contrast, and attenuate short (blue) wavelengths.',
+          fr: 'L’agrégation des protéines cristalliniennes et la brunissure diffusent la lumière, réduisent le contraste et atténuent les longueurs d’onde courtes.'
+        },
+        signs: {
+          es: 'Visión borrosa indolora, deslumbramiento/halos con luces intensas, pérdida de contraste y viraje amarillento de la escena.',
+          en: 'Painless blurred vision, glare/halos around bright lights, reduced contrast, and yellowish color shift.',
+          fr: 'Baisse d’acuité indolore, éblouissement/halos lumineux, baisse de contraste et teinte jaunâtre.'
+        }
+      },
+      glaucoma: {
+        tag: { es: 'Neuropatía óptica', en: 'Optic neuropathy', fr: 'Neuropathie optique' },
+        title: { es: 'Glaucoma', en: 'Glaucoma', fr: 'Glaucome' },
+        sub: { es: 'Daño progresivo de axones ganglionares y pérdida periférica', en: 'Progressive ganglion axon loss & peripheral field constriction', fr: 'Atteinte des fibres ganglionnaires et rétrécissement périphérique' },
+        mechanism: {
+          es: 'Neuropatía óptica progresiva —frecuentemente asociada a presión intraocular elevada— que daña las fibras nerviosas en la cabeza del nervio óptico, reduciendo de forma característica el campo visual periférico.',
+          en: 'Progressive optic neuropathy—often associated with elevated intraocular pressure—damaging ganglion axons at the optic nerve head and characteristically constricting the peripheral visual field.',
+          fr: 'Neuropathie optique progressive, souvent liée à l’hypertonie oculaire, altérant les fibres du nerf optique et rétrécissant le champ périphérique.'
+        },
+        signs: {
+          es: 'Pérdida insidiosa de visión periférica ("efecto túnel") con visión central preservada hasta estadios avanzados; requiere control tonométrico y campimétrico.',
+          en: 'Insidious peripheral vision loss ("tunnel vision") with central acuity spared until late stages; requires tonometry and perimetry.',
+          fr: 'Amputation progressive du champ périphérique (« vision tubulaire ») avec vision centrale longtemps épargnée.'
+        }
+      },
+      protanopia: {
+        tag: { es: 'Discromatopsia · Conos L', en: 'Color vision · L-cones', fr: 'Dyschromatopsie · Cônes L' },
+        title: { es: 'Protanopía', en: 'Protanopia', fr: 'Protanopie' },
+        sub: { es: 'Ausencia o disfunción de fotorreceptores sensibles al rojo (conos L)', en: 'Absence or dysfunction of long-wavelength (L) cones', fr: 'Absence ou dysfonction des cônes L (ondes longues)' },
+        mechanism: {
+          es: 'Alteración recesiva ligada al cromosoma X (locus OPN1LW) que elimina la respuesta de los conos de onda larga (~560 nm), reduciendo la sensibilidad al rojo y colapsando el eje rojo-verde.',
+          en: 'X-linked trait (OPN1LW locus) eliminating long-wavelength (~560 nm) cone input, reducing red brightness and collapsing red-green chromatic discrimination.',
+          fr: 'Atteinte liée à l’X (locus OPN1LW) supprimant l’apport des cônes L (~560 nm), diminuant la luminance du rouge et l’axe rouge-vert.'
+        },
+        signs: {
+          es: 'Confusión entre tonos rojos, naranjas, amarillos y verdes; el rojo intenso aparece más oscuro y menos saturado.',
+          en: 'Confusion among reds, oranges, yellows, and greens; deep reds appear darker and desaturated.',
+          fr: 'Confusion entre rouges, oranges, jaunes et verts ; les rouges profonds paraissent plus sombres.'
+        }
+      },
+      deuteranopia: {
+        tag: { es: 'Discromatopsia · Conos M', en: 'Color vision · M-cones', fr: 'Dyschromatopsie · Cônes M' },
+        title: { es: 'Deuteranopía', en: 'Deuteranopia', fr: 'Deutéranopie' },
+        sub: { es: 'Ausencia o disfunción de fotorreceptores sensibles al verde (conos M)', en: 'Absence or dysfunction of medium-wavelength (M) cones', fr: 'Absence ou dysfonction des cônes M (ondes moyennes)' },
+        mechanism: {
+          es: 'Alteración ligada al cromosoma X (locus OPN1MW) con ausencia de conos de onda media (~530 nm), manteniendo la luminancia relativa de forma distinta a la protanopía pero alterando la discriminación rojo-verde.',
+          en: 'X-linked trait (OPN1MW locus) lacking medium-wavelength (~530 nm) cones, preserving luminance differently than protanopia while impairing red-green distinction.',
+          fr: 'Atteinte liée à l’X (locus OPN1MW) sans cônes M (~530 nm), altérant la distinction chromatique sur l’axe rouge-vert.'
+        },
+        signs: {
+          es: 'Dificultad para distinguir verdes y rojos en pruebas cromáticas (p. ej., láminas pseudoisocromáticas de Ishihara) con agudeza visual normal.',
+          en: 'Difficulty distinguishing greens and reds on color tests (e.g., Ishihara pseudoisochromatic plates) with normal spatial acuity.',
+          fr: 'Difficulté à distinguer verts et rouges aux tests chromatiques (ex. planches d’Ishihara) avec acuité conservée.'
+        }
+      },
+      tritanopia: {
+        tag: { es: 'Discromatopsia · Conos S', en: 'Color vision · S-cones', fr: 'Dyschromatopsie · Cônes S' },
+        title: { es: 'Tritanopía', en: 'Tritanopia', fr: 'Tritanopie' },
+        sub: { es: 'Ausencia o disfunción de fotorreceptores sensibles al azul (conos S)', en: 'Absence or dysfunction of short-wavelength (S) cones', fr: 'Absence ou dysfonction des cônes S (ondes courtes)' },
+        mechanism: {
+          es: 'Alteración autosómica dominante (gen OPN1SW en cromosoma 7) que compromete los conos de onda corta (~420 nm), afectando el eje azul-amarillo.',
+          en: 'Autosomal dominant condition (OPN1SW gene on chromosome 7) affecting short-wavelength (~420 nm) cones and disrupting blue-yellow discrimination.',
+          fr: 'Atteinte autosomique dominante (gène OPN1SW, chromosome 7) affectant les cônes S (~420 nm) et l’axe bleu-jaune.'
+        },
+        signs: {
+          es: 'Confusión entre azules y verdes o entre amarillos y violetas/rosas; menos frecuente que las discromacias rojo-verde.',
+          en: 'Confusion between blues and greens or yellows and violets/pinks; less common than red-green deficiencies.',
+          fr: 'Confusion entre bleus et verts ou jaunes et violets ; plus rare que les anomalies rouge-vert.'
+        }
+      },
+      amd: {
+        tag: { es: 'Mácula · EPR', en: 'Macula · RPE', fr: 'Macula · EPR' },
+        title: { es: 'Degeneración Macular (DMAE)', en: 'Age-Related Macular Degeneration', fr: 'Dégénérescence Maculaire (DMLA)' },
+        sub: { es: 'Compromiso del área macular central y fotorreceptores', en: 'Central macular & photoreceptor involvement', fr: 'Atteinte maculaire centrale et des photorécepteurs' },
+        mechanism: {
+          es: 'Alteración degenerativa del complejo epitelio pigmentario de la retina (EPR), membrana de Bruch y coriocapilar en la mácula, con pérdida progresiva de conos centrales (y posible neovascularización en formas húmedas).',
+          en: 'Degenerative changes across the retinal pigment epithelium (RPE), Bruch membrane, and choriocapillaris at the macula, causing central cone loss (with potential neovascularization in exudative forms).',
+          fr: 'Altération dégénérative du complexe épithélium pigmentaire, membrane de Bruch et choriocapillaire maculaire avec perte des cônes centraux.'
+        },
+        signs: {
+          es: 'Escotoma central o borrosidad marcada en el centro del campo visual, metamorfopsia (líneas onduladas en rejilla de Amsler) y dificultad para leer o reconocer rostros.',
+          en: 'Central scotoma or marked central blur, metamorphopsia (wavy lines on Amsler grid), and difficulty reading or recognizing faces.',
+          fr: 'Scotome ou flou central, métamorphopsies (ondulations sur grille d’Amsler) et gêne à la lecture ou à la reconnaissance des visages.'
+        }
+      }
+    };
+
+    /* ========================================================================
+       2. GLOBAL APPLICATION STATE
+       ======================================================================== */
+    const state = {
+      lang: 'es',
+      theme: 'dark',
+      station: 'anatomy',
+
+      // Station 1: Anatomy
+      dissection: 25,
+      showLabels: true,
+      showAxes: true,
+      selectedStructure: 'fovea',
+      hoveredStructure: null,
+
+      // Station 2: Optics
+      preset: 'emmetropia',
+      axialLength: 24.0, // mm (24.0 = emmetropic reference)
+      lensPower: 19.0,   // diopters
+      correctiveD: 0.0,  // diopters
+
+      // Station 3: Pathology
+      pathology: 'normal',
+      severity: 55,
+      splitPercent: 50
+    };
+
+    /* ========================================================================
+       3. UI SYNCHRONIZATION & TRANSLATIONS
+       ======================================================================== */
+    function t(key) {
+      const parts = key.split('.');
+      let cur = I18N[state.lang];
+      for (const p of parts) {
+        cur = cur?.[p];
+      }
+      return cur ?? key;
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      const isDark = theme === 'dark';
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = isDark ? t('themeLight') : t('themeDark');
+      renderAllCanvases();
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll('.seg-btn[data-lang]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
+      });
+
+      const mapText = {
+        'ui-badge': 'badge',
+        'ui-subtitle': 'subtitle',
+        'tab1-title': 'tab1Title',
+        'tab1-desc': 'tab1Desc',
+        'tab2-title': 'tab2Title',
+        'tab2-desc': 'tab2Desc',
+        'tab3-title': 'tab3Title',
+        'tab3-desc': 'tab3Desc',
+        'anat-canvas-title': 'anatCanvasTitle',
+        'anat-hit-hint': 'anatHitHint',
+        'lbl-dissection': 'lblDissection',
+        'lbl-toggle-labels': 'lblToggleLabels',
+        'lbl-toggle-axes': 'lblToggleAxes',
+        'btn-reset-anatomy': 'resetView',
+        'anat-ref-title': 'anatRefTitle',
+        'lbl-histology': 'lblHistology',
+        'lbl-physiology': 'lblPhysiology',
+        'lbl-clinical': 'lblClinical',
+        'opt-canvas-title': 'optCanvasTitle',
+        'lbl-metric-error': 'lblMetricError',
+        'lbl-metric-focus': 'lblMetricFocus',
+        'lbl-metric-power': 'lblMetricPower',
+        'lbl-acuity-preview': 'lblAcuityPreview',
+        'opt-controls-title': 'optControlsTitle',
+        'lbl-presets': 'lblPresets',
+        'lbl-axial': 'lblAxial',
+        'lbl-lens-power': 'lblLensPower',
+        'lbl-corrective': 'lblCorrective',
+        'lbl-opt-explanation': 'lblOptExplanation',
+        'path-canvas-title': 'pathCanvasTitle',
+        'path-split-badge': 'pathSplitBadge',
+        'lbl-split': 'lblSplit',
+        'path-controls-title': 'pathControlsTitle',
+        'lbl-severity': 'lblSeverity',
+        'lbl-path-mechanism': 'lblPathMechanism',
+        'lbl-path-signs': 'lblPathSigns',
+        'footer-note': 'footerNote'
+      };
+
+      for (const [elId, i18nKey] of Object.entries(mapText)) {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = t(i18nKey);
+      }
+
+      const isDark = state.theme === 'dark';
+      document.getElementById('theme-label').textContent = isDark ? t('themeLight') : t('themeDark');
+
+      for (const key of Object.keys(I18N.es.presets)) {
+        const el = document.getElementById(`preset-${key}`);
+        if (el) el.textContent = I18N[lang].presets[key];
+      }
+
+      for (const key of Object.keys(I18N.es.pathNames)) {
+        const el = document.getElementById(`path-btn-${key}`);
+        if (el) el.textContent = I18N[lang].pathNames[key];
+      }
+
+      buildStructureChips();
+      updateStructureDetailCard();
+      updateOpticsUI();
+      updatePathologyUI();
+      renderAllCanvases();
+    }
+
+    function switchStation(stationId) {
+      state.station = stationId;
+      const tabs = [
+        { id: 'anatomy', tabEl: 'tab-anatomy', panelEl: 'panel-anatomy' },
+        { id: 'optics', tabEl: 'tab-optics', panelEl: 'panel-optics' },
+        { id: 'pathology', tabEl: 'tab-pathology', panelEl: 'panel-pathology' }
+      ];
+      for (const item of tabs) {
+        const active = item.id === stationId;
+        document.getElementById(item.tabEl).setAttribute('aria-selected', String(active));
+        document.getElementById(item.panelEl).classList.toggle('active', active);
+      }
+      // Ensure newly revealed canvas sizes cleanly
+      requestAnimationFrame(() => renderAllCanvases());
+    }
+
+    /* ========================================================================
+       4. STATION 1: ANATOMICAL SCANNER (MULTI-LAYER SAGITTAL & HIT-TESTING)
+       ======================================================================== */
+    const anatomyRegions = []; // Populated each frame for exact hit-testing
+
+    function buildStructureChips() {
+      const container = document.getElementById('structure-chips');
+      container.innerHTML = '';
+      for (const [key, item] of Object.entries(ANATOMY_DATA)) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn' + (state.selectedStructure === key ? ' active' : '');
+        btn.dataset.struct = key;
+        btn.textContent = item.name[state.lang];
+        btn.addEventListener('click', () => {
+          state.selectedStructure = key;
+          updateStructureDetailCard();
+          buildStructureChips();
+          renderAnatomyCanvas();
+        });
+        container.appendChild(btn);
+      }
+    }
+
+    function updateStructureDetailCard() {
+      const item = ANATOMY_DATA[state.selectedStructure] || ANATOMY_DATA.fovea;
+      document.getElementById('detail-name').textContent = item.name[state.lang];
+      document.getElementById('detail-latin').textContent = item.latin;
+      document.getElementById('detail-layer-tag').textContent = item.layerTag[state.lang];
+      document.getElementById('detail-histology').textContent = item.histology[state.lang];
+      document.getElementById('detail-physiology').textContent = item.physiology[state.lang];
+      document.getElementById('detail-clinical').textContent = item.clinical[state.lang];
+    }
+
+    function registerHitPath(id, path2d) {
+      anatomyRegions.push({ id, path2d });
+    }
+
+    function renderAnatomyCanvas() {
+      const canvas = document.getElementById('anatomy-canvas');
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      anatomyRegions.length = 0;
+
+      const isDark = state.theme === 'dark';
+      ctx.fillStyle = isDark ? '#050b14' : '#e7f0f9';
+      ctx.fillRect(0, 0, w, h);
+
+      // Geometry setup: sagittal cross section facing right (+X is anterior/cornea, -X is posterior/fovea & optic nerve)
+      const cx = w * 0.48;
+      const cy = h * 0.52;
+      const R = Math.min(w * 0.31, h * 0.39);
+
+      const dFactor = state.dissection / 100; // 0 = outer sclera intact, 1 = inner retina/vitreous/lens highlighted
+
+      // Optional optical & visual axes
+      if (state.showAxes) {
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 1.25;
+        // Optical axis
+        ctx.strokeStyle = isDark ? 'rgba(34, 211, 238, 0.35)' : 'rgba(2, 132, 199, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(cx - R * 1.38, cy);
+        ctx.lineTo(cx + R * 1.42, cy);
+        ctx.stroke();
+
+        // Visual axis (slightly angled toward fovea above horizontal pole)
+        const foveaY = cy - R * 0.14;
+        ctx.strokeStyle = isDark ? 'rgba(245, 158, 11, 0.45)' : 'rgba(217, 119, 6, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(cx - R * 0.92, foveaY);
+        ctx.lineTo(cx + R * 1.35, cy + R * 0.06);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 1. OPTIC NERVE (posterior left, slightly inferior to fovea)
+      const nerveY = cy + R * 0.24;
+      const nervePath = new Path2D();
+      nervePath.moveTo(cx - R * 0.94, nerveY - R * 0.14);
+      nervePath.lineTo(cx - R * 1.42, nerveY - R * 0.18);
+      nervePath.lineTo(cx - R * 1.42, nerveY + R * 0.18);
+      nervePath.lineTo(cx - R * 0.94, nerveY + R * 0.14);
+      nervePath.closePath();
+
+      const nerveGrad = ctx.createLinearGradient(cx - R * 1.42, nerveY, cx - R * 0.94, nerveY);
+      nerveGrad.addColorStop(0, isDark ? '#94a3b8' : '#cbd5e1');
+      nerveGrad.addColorStop(1, isDark ? '#e2e8f0' : '#f8fafc');
+      ctx.fillStyle = nerveGrad;
+      ctx.fill(nervePath);
+      ctx.strokeStyle = isDark ? '#475569' : '#64748b';
+      ctx.lineWidth = 1.6;
+      ctx.stroke(nervePath);
+
+      // Nerve fiber striations
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(15, 23, 42, 0.35)' : 'rgba(51, 65, 85, 0.25)';
+      ctx.lineWidth = 1;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx - R * 1.38, nerveY + i * R * 0.045);
+        ctx.lineTo(cx - R * 0.96, nerveY + i * R * 0.035);
+        ctx.stroke();
+      }
+      ctx.restore();
+      registerHitPath('opticNerve', nervePath);
+
+      // Helper for posterior globe arc (from upper corneal limbus ~ -62 deg to lower corneal limbus ~ +62 deg)
+      const limbusAngle = 1.06; // radians
+
+      // 2. SCLERA (Outer fibrous coat — peels/fades with dissection)
+      const scleraAlpha = Math.max(0.14, 1 - dFactor * 0.82);
+      const scleraPath = new Path2D();
+      scleraPath.arc(cx, cy, R, limbusAngle, Math.PI * 2 - limbusAngle, false);
+      scleraPath.arc(cx, cy, R * 0.89, Math.PI * 2 - limbusAngle, limbusAngle, true);
+      scleraPath.closePath();
+
+      ctx.save();
+      ctx.globalAlpha = scleraAlpha;
+      const scleraGrad = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.35, R * 0.1, cx, cy, R);
+      scleraGrad.addColorStop(0, isDark ? '#cbd5e1' : '#f8fafc');
+      scleraGrad.addColorStop(0.75, isDark ? '#94a3b8' : '#e2e8f0');
+      scleraGrad.addColorStop(1, isDark ? '#475569' : '#cbd5e1');
+      ctx.fillStyle = scleraGrad;
+      ctx.fill(scleraPath);
+      ctx.strokeStyle = isDark ? '#e2e8f0' : '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.stroke(scleraPath);
+      ctx.restore();
+      registerHitPath('sclera', scleraPath);
+
+      // 3. CHOROID (Middle vascular layer — revealed around 20-65% dissection, highlighted >65%)
+      const choroidAlpha = dFactor < 0.3 ? 0.55 + dFactor * 1.2 : Math.max(0.28, 1 - (dFactor - 0.55) * 0.9);
+      const choroidPath = new Path2D();
+      choroidPath.arc(cx, cy, R * 0.89, limbusAngle, Math.PI * 2 - limbusAngle, false);
+      choroidPath.arc(cx, cy, R * 0.82, Math.PI * 2 - limbusAngle, limbusAngle, true);
+      choroidPath.closePath();
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, choroidAlpha);
+      const choroidGrad = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+      choroidGrad.addColorStop(0, '#7f1d1d');
+      choroidGrad.addColorStop(0.5, '#b91c1c');
+      choroidGrad.addColorStop(1, '#450a0a');
+      ctx.fillStyle = choroidGrad;
+      ctx.fill(choroidPath);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 1.1;
+      ctx.stroke(choroidPath);
+      ctx.restore();
+      registerHitPath('choroid', choroidPath);
+
+      // 4. RETINA (Inner neurosensory layer)
+      const retinaPath = new Path2D();
+      retinaPath.arc(cx, cy, R * 0.82, limbusAngle + 0.03, Math.PI * 2 - limbusAngle - 0.03, false);
+      retinaPath.arc(cx, cy, R * 0.765, Math.PI * 2 - limbusAngle - 0.03, limbusAngle + 0.03, true);
+      retinaPath.closePath();
+
+      const retinaGrad = ctx.createRadialGradient(cx, cy, R * 0.5, cx, cy, R * 0.85);
+      retinaGrad.addColorStop(0, '#f59e0b');
+      retinaGrad.addColorStop(0.65, '#f97316');
+      retinaGrad.addColorStop(1, '#ea580c');
+      ctx.fillStyle = retinaGrad;
+      ctx.fill(retinaPath);
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 1.2;
+      ctx.stroke(retinaPath);
+      registerHitPath('retina', retinaPath);
+
+      // 5. FOVEA & MACULA (Posterior pole target)
+      const foveaAngle = Math.PI - 0.14;
+      const fx = cx + Math.cos(foveaAngle) * (R * 0.792);
+      const fy = cy + Math.sin(foveaAngle) * (R * 0.792);
+      const foveaPath = new Path2D();
+      foveaPath.ellipse(fx, fy, R * 0.045, R * 0.095, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fill(foveaPath);
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 1.6;
+      ctx.stroke(foveaPath);
+      registerHitPath('fovea', foveaPath);
+
+      // 6. VITREOUS HUMOR (Interior gel cavity)
+      const vitPath = new Path2D();
+      vitPath.arc(cx, cy, R * 0.765, limbusAngle + 0.04, Math.PI * 2 - limbusAngle - 0.04, false);
+      vitPath.closePath();
+
+      const vitGrad = ctx.createRadialGradient(cx - R * 0.15, cy - R * 0.2, R * 0.08, cx, cy, R * 0.78);
+      if (isDark) {
+        vitGrad.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+        vitGrad.addColorStop(0.7, 'rgba(14, 116, 144, 0.09)');
+        vitGrad.addColorStop(1, 'rgba(8, 47, 73, 0.22)');
+      } else {
+        vitGrad.addColorStop(0, 'rgba(186, 230, 253, 0.55)');
+        vitGrad.addColorStop(0.75, 'rgba(125, 211, 252, 0.34)');
+        vitGrad.addColorStop(1, 'rgba(56, 189, 248, 0.22)');
+      }
+      ctx.fillStyle = vitGrad;
+      ctx.fill(vitPath);
+      registerHitPath('vitreous', vitPath);
+
+      // 7. CRYSTALLINE LENS (Biconvex lens behind iris)
+      const lensX = cx + R * 0.56;
+      const lensRadiusY = R * 0.34;
+      const lensThicknessX = R * (0.13 + dFactor * 0.03);
+      const lensPath = new Path2D();
+      lensPath.moveTo(lensX, cy - lensRadiusY);
+      lensPath.quadraticCurveTo(lensX + lensThicknessX, cy, lensX, cy + lensRadiusY);
+      lensPath.quadraticCurveTo(lensX - lensThicknessX, cy, lensX, cy - lensRadiusY);
+      lensPath.closePath();
+
+      const lensGrad = ctx.createLinearGradient(lensX - lensThicknessX, cy - lensRadiusY, lensX + lensThicknessX, cy + lensRadiusY);
+      lensGrad.addColorStop(0, isDark ? 'rgba(186, 230, 253, 0.68)' : 'rgba(224, 242, 254, 0.90)');
+      lensGrad.addColorStop(0.5, isDark ? 'rgba(103, 232, 249, 0.38)' : 'rgba(125, 211, 252, 0.55)');
+      lensGrad.addColorStop(1, isDark ? 'rgba(34, 211, 238, 0.62)' : 'rgba(56, 189, 248, 0.85)');
+      ctx.fillStyle = lensGrad;
+      ctx.fill(lensPath);
+      ctx.strokeStyle = isDark ? '#67e8f9' : '#0284c7';
+      ctx.lineWidth = 1.8;
+      ctx.stroke(lensPath);
+      registerHitPath('lens', lensPath);
+
+      // 8. IRIS & PUPIL APERTURE (Superior & inferior iris leaflets)
+      const irisX = cx + R * 0.75;
+      const pupilGap = R * (0.14 + (1 - dFactor) * 0.04);
+
+      const upperIris = new Path2D();
+      upperIris.roundRect(irisX - R * 0.04, cy - R * 0.56, R * 0.08, R * 0.56 - pupilGap, 4);
+
+      const lowerIris = new Path2D();
+      lowerIris.roundRect(irisX - R * 0.04, cy + pupilGap, R * 0.08, R * 0.56 - pupilGap, 4);
+
+      const irisCombined = new Path2D();
+      irisCombined.addPath(upperIris);
+      irisCombined.addPath(lowerIris);
+
+      const irisGrad = ctx.createLinearGradient(irisX, cy - R * 0.56, irisX, cy + R * 0.56);
+      irisGrad.addColorStop(0, '#0284c7');
+      irisGrad.addColorStop(0.5, '#0d9488');
+      irisGrad.addColorStop(1, '#0369a1');
+      ctx.fillStyle = irisGrad;
+      ctx.fill(irisCombined);
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 1.2;
+      ctx.stroke(irisCombined);
+      registerHitPath('iris', irisCombined);
+
+      // 9. CORNEA (Anterior transparent dome)
+      const topLimbusX = cx + Math.cos(-limbusAngle) * R;
+      const topLimbusY = cy + Math.sin(-limbusAngle) * R;
+      const botLimbusX = cx + Math.cos(limbusAngle) * R;
+      const botLimbusY = cy + Math.sin(limbusAngle) * R;
+      const apexX = cx + R * 1.24;
+
+      const corneaPath = new Path2D();
+      corneaPath.moveTo(topLimbusX, topLimbusY);
+      corneaPath.quadraticCurveTo(apexX + R * 0.05, cy - R * 0.35, apexX, cy);
+      corneaPath.quadraticCurveTo(apexX + R * 0.05, cy + R * 0.35, botLimbusX, botLimbusY);
+      corneaPath.quadraticCurveTo(botLimbusX - R * 0.04, cy + R * 0.25, cx + Math.cos(limbusAngle) * (R * 0.92), cy + Math.sin(limbusAngle) * (R * 0.92));
+      corneaPath.quadraticCurveTo(apexX - R * 0.02, cy, cx + Math.cos(-limbusAngle) * (R * 0.92), cy + Math.sin(-limbusAngle) * (R * 0.92));
+      corneaPath.closePath();
+
+      const corneaGrad = ctx.createLinearGradient(topLimbusX, topLimbusY, apexX, botLimbusY);
+      corneaGrad.addColorStop(0, isDark ? 'rgba(125, 211, 252, 0.42)' : 'rgba(186, 230, 253, 0.72)');
+      corneaGrad.addColorStop(0.5, isDark ? 'rgba(224, 242, 254, 0.20)' : 'rgba(240, 249, 255, 0.45)');
+      corneaGrad.addColorStop(1, isDark ? 'rgba(56, 189, 248, 0.38)' : 'rgba(125, 211, 252, 0.68)');
+      ctx.fillStyle = corneaGrad;
+      ctx.fill(corneaPath);
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
+      ctx.lineWidth = 1.8;
+      ctx.stroke(corneaPath);
+      registerHitPath('cornea', corneaPath);
+
+      // Highlight selected and hovered structure
+      for (const reg of anatomyRegions) {
+        const isSelected = reg.id === state.selectedStructure;
+        const isHovered = reg.id === state.hoveredStructure;
+        if (isSelected || isHovered) {
+          ctx.save();
+          ctx.strokeStyle = isSelected ? '#22d3ee' : '#f59e0b';
+          ctx.lineWidth = isSelected ? 3.2 : 2.2;
+          ctx.shadowColor = isSelected ? 'rgba(34, 211, 238, 0.75)' : 'rgba(245, 158, 11, 0.65)';
+          ctx.shadowBlur = 12;
+          ctx.stroke(reg.path2d);
+          ctx.restore();
+        }
+      }
+
+      // Optional callout labels
+      if (state.showLabels) {
+        const callouts = [
+          { id: 'cornea', px: apexX + 6, py: cy - R * 0.58, lx: w * 0.82, ly: h * 0.18 },
+          { id: 'iris', px: irisX, py: cy - R * 0.34, lx: w * 0.82, ly: h * 0.33 },
+          { id: 'lens', px: lensX, py: cy - lensRadiusY * 0.75, lx: w * 0.82, ly: h * 0.48 },
+          { id: 'vitreous', px: cx + R * 0.12, py: cy + R * 0.22, lx: w * 0.82, ly: h * 0.76 },
+          { id: 'sclera', px: cx - R * 0.52, py: cy - R * 0.84, lx: w * 0.16, ly: h * 0.16 },
+          { id: 'choroid', px: cx - R * 0.62, py: cy - R * 0.56, lx: w * 0.16, ly: h * 0.30 },
+          { id: 'retina', px: cx - R * 0.72, py: cy - R * 0.32, lx: w * 0.16, ly: h * 0.44 },
+          { id: 'fovea', px: fx, py: fy, lx: w * 0.15, ly: h * 0.62 },
+          { id: 'opticNerve', px: cx - R * 1.18, py: nerveY, lx: w * 0.15, ly: h * 0.82 }
+        ];
+
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textBaseline = 'middle';
+
+        for (const c of callouts) {
+          const active = c.id === state.selectedStructure;
+          const labelText = ANATOMY_DATA[c.id].name[state.lang].split('(')[0].trim();
+          const onRight = c.lx > w * 0.5;
+
+          ctx.save();
+          ctx.strokeStyle = active ? '#22d3ee' : (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(71,85,105,0.45)');
+          ctx.lineWidth = active ? 1.8 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(c.px, c.py);
+          ctx.lineTo(c.lx + (onRight ? -6 : 6), c.ly);
+          ctx.stroke();
+
+          ctx.fillStyle = active ? '#22d3ee' : (isDark ? '#f59e0b' : '#0284c7');
+          ctx.beginPath();
+          ctx.arc(c.px, c.py, active ? 4 : 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          const tw = ctx.measureText(labelText).width;
+          const boxW = tw + 14;
+          const boxH = 22;
+          const bx = onRight ? Math.min(w - boxW - 8, c.lx) : Math.max(8, c.lx - boxW);
+          const by = c.ly - boxH / 2;
+
+          ctx.fillStyle = isDark ? 'rgba(12, 21, 38, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+          ctx.strokeStyle = active ? '#22d3ee' : (isDark ? 'rgba(148,163,184,0.28)' : 'rgba(100,116,139,0.28)');
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, boxW, boxH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = active ? '#22d3ee' : (isDark ? '#e2e8f0' : '#0f172a');
+          ctx.textAlign = 'left';
+          ctx.fillText(labelText, bx + 7, c.ly + 0.5);
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function hitTestAnatomy(clientX, clientY) {
+      const canvas = document.getElementById('anatomy-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const px = x * dpr;
+      const py = y * dpr;
+
+      // Test in reverse order so front/inner structures take precedence
+      for (let i = anatomyRegions.length - 1; i >= 0; i--) {
+        if (ctx.isPointInPath(anatomyRegions[i].path2d, px, py)) {
+          return anatomyRegions[i].id;
+        }
+      }
+      return null;
+    }
+
+    /* ========================================================================
+       5. STATION 2: OPTICAL & REFRACTION RAY-TRACING SIMULATOR
+       ======================================================================== */
+    function computeOpticsMetrics() {
+      // Reference emmetropic eye: axial length = 24.0 mm, lens power = 19.0 D, corrective = 0.0 D
+      // Total power ~ corneal (~40 D) + lens (19.0 D) + corrective (D)
+      const corneaPower = 40.0;
+      const totalPower = Math.max(25.0, corneaPower + state.lensPower + state.correctiveD);
+
+      // Focal length in meters: f_m = 1 / totalPower -> in mm (scaled for clear educational visualization):
+      // At totalPower = 59.0 D, base focal distance from optical center ~ 24.0 mm when axial = 24.0 mm
+      const referencePower = 59.0;
+      const baseFocalMm = 24.0 * (referencePower / totalPower);
+
+      // Difference in mm between focal plane and retinal plane (positive = behind retina, negative = in front of retina)
+      const deltaMm = baseFocalMm - state.axialLength;
+
+      // Approximate refractive error in diopters relative to retina plane
+      const retinaPowerNeeded = 1000 / Math.max(16.0, state.axialLength) - corneaPower - state.lensPower;
+      const residualErrorD = retinaPowerNeeded - state.correctiveD;
+
+      return {
+        totalPower,
+        baseFocalMm,
+        deltaMm,
+        residualErrorD
+      };
+    }
+
+    function updateOpticsUI() {
+      const { totalPower, deltaMm, residualErrorD } = computeOpticsMetrics();
+
+      document.getElementById('val-axial').textContent = `${state.axialLength.toFixed(1)} mm`;
+      document.getElementById('val-lens-power').textContent = `${state.lensPower >= 0 ? '+' : ''}${state.lensPower.toFixed(1)} D`;
+      document.getElementById('val-corrective').textContent = `${state.correctiveD >= 0 ? '+' : ''}${state.correctiveD.toFixed(2)} D`;
+
+      document.getElementById('metric-error').textContent = `${residualErrorD >= 0 ? '+' : ''}${residualErrorD.toFixed(2)} D`;
+      document.getElementById('metric-focus').textContent = `${deltaMm >= 0 ? '+' : ''}${deltaMm.toFixed(2)} mm`;
+      document.getElementById('metric-power').textContent = `${totalPower.toFixed(1)} D`;
+
+      const absErr = Math.abs(residualErrorD);
+      const badge = document.getElementById('opt-status-badge');
+      const acuitySample = document.getElementById('acuity-sample');
+      const acuityNote = document.getElementById('acuity-note');
+      const expEl = document.getElementById('optics-explanation');
+
+      const blurPx = Math.min(9, absErr * 1.15);
+      acuitySample.style.filter = `blur(${blurPx.toFixed(2)}px)`;
+      acuitySample.style.opacity = String(Math.max(0.32, 1 - absErr * 0.08));
+
+      if (absErr < 0.35) {
+        badge.className = 'status-pill status-ok';
+        badge.textContent = state.lang === 'en'
+          ? 'Emmetropic Focus · On Retina'
+          : state.lang === 'fr'
+            ? 'Focalisation Rétinienne'
+            : 'Emetropía · Enfoque en Retina';
+        acuityNote.textContent = state.lang === 'en'
+          ? 'Sharp foveal convergence (20/20)'
+          : state.lang === 'fr'
+            ? 'Convergence fovéale nette'
+            : 'Convergencia nítida sobre la fóvea';
+      } else if (residualErrorD < 0) {
+        badge.className = 'status-pill status-warn';
+        badge.textContent = state.lang === 'en'
+          ? 'Myopic Defocus · In Front of Retina'
+          : state.lang === 'fr'
+            ? 'Défocalisation Myopique · En Avant'
+            : 'Desenfoque Miópico · Delante de Retina';
+        acuityNote.textContent = state.lang === 'en'
+          ? 'Rays converge before reaching the retina'
+          : state.lang === 'fr'
+            ? 'Les rayons convergent en avant de la rétine'
+            : 'Los rayos convergen antes de alcanzar la retina';
+      } else {
+        badge.className = 'status-pill status-alert';
+        badge.textContent = state.lang === 'en'
+          ? 'Hyperopic Defocus · Behind Retina'
+          : state.lang === 'fr'
+            ? 'Défocalisation Hypermétropique · En Arrière'
+            : 'Desenfoque Hipermetrópico · Tras Retina';
+        acuityNote.textContent = state.lang === 'en'
+          ? 'Virtual focal plane lies behind the retina'
+          : state.lang === 'fr'
+            ? 'Le plan focal tend à se former en arrière'
+            : 'El plano focal tiende a formarse tras la retina';
+      }
+
+      const explanations = {
+        es: {
+          emmetropia: 'Los rayos paralelos procedentes de la distancia convergen exactamente sobre la capa fotorreceptora de la retina sin necesidad de corrección.',
+          myopia: 'El globo ocular es relativamente largo (o la potencia refractiva excesiva), por lo que los rayos paralelos enfocan por delante de la retina. Una lente divergente (negativa, -) desplaza el foco hacia atrás.',
+          hyperopia: 'El globo ocular es relativamente corto (o el poder refractivo insuficiente), haciendo que el foco caiga por detrás de la retina. Una lente convergente (positiva, +) adelanta la convergencia hacia la retina.',
+          astigmatism: 'La asimetría meridional en la curvatura corneal o cristaliniana impide un único punto focal puntual, generando desenfoque direccional.',
+          presbyopia: 'La pérdida fisiológica de elasticidad del cristalino con la edad limita el aumento de potencia acomodativa para la visión cercana.'
+        },
+        en: {
+          emmetropia: 'Parallel rays from distance converge directly onto the photoreceptor layer of the retina without refractive correction.',
+          myopia: 'The globe is relatively long (or refractive power is excessive), focusing parallel rays anterior to the retina. A minus (diverging) lens shifts the focus posteriorly.',
+          hyperopia: 'The globe is relatively short (or refractive power is low), tending to focus behind the retina. A plus (converging) lens brings focus onto the retina.',
+          astigmatism: 'Meridional curvature asymmetry prevents a single point focus, producing directional image blur.',
+          presbyopia: 'Age-related decline in crystalline lens elasticity reduces accommodative power gain for near tasks.'
+        },
+        fr: {
+          emmetropia: 'Les rayons parallèles convergent directement sur la rétine sans correction optique.',
+          myopia: 'Le globe est relativement long (ou la puissance excessive), focalisant en avant de la rétine. Un verre divergent (négatif, -) recule le foyer.',
+          hyperopia: 'Le globe est relativement court (ou la puissance insuffisante), tendant à focaliser en arrière. Un verre convergent ( positif, +) ramène le foyer sur la rétine.',
+          astigmatism: 'L’asymétrie de courbure selon les méridiens empêche un point focal unique et crée un flou directionnel.',
+          presbyopia: 'La perte d’élasticité du cristallin avec l’âge limite l’accommodation en vision de près.'
+        }
+      };
+
+      expEl.textContent = explanations[state.lang][state.preset] || explanations[state.lang].emmetropia;
+    }
+
+    function applyOpticsPreset(preset) {
+      state.preset = preset;
+      document.querySelectorAll('#optics-presets .chip-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.preset === preset);
+      });
+
+      if (preset === 'emmetropia') {
+        state.axialLength = 24.0;
+        state.lensPower = 19.0;
+        state.correctiveD = 0.0;
+      } else if (preset === 'myopia') {
+        state.axialLength = 26.2;
+        state.lensPower = 19.5;
+        state.correctiveD = 0.0;
+      } else if (preset === 'hyperopia') {
+        state.axialLength = 21.8;
+        state.lensPower = 18.0;
+        state.correctiveD = 0.0;
+      } else if (preset === 'astigmatism') {
+        state.axialLength = 24.4;
+        state.lensPower = 20.5;
+        state.correctiveD = -1.25;
+      } else if (preset === 'presbyopia') {
+        state.axialLength = 24.0;
+        state.lensPower = 14.5;
+        state.correctiveD = 0.0;
+      }
+
+      document.getElementById('axial-slider').value = String(state.axialLength);
+      document.getElementById('lens-power-slider').value = String(state.lensPower);
+      document.getElementById('corrective-slider').value = String(state.correctiveD);
+
+      updateOpticsUI();
+      renderOpticsCanvas();
+    }
+
+    function renderOpticsCanvas() {
+      const canvas = document.getElementById('optics-canvas');
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const isDark = state.theme === 'dark';
+
+      ctx.fillStyle = isDark ? '#050b14' : '#e7f0f9';
+      ctx.fillRect(0, 0, w, h);
+
+      const cy = h * 0.5;
+      const scaleMmToPx = Math.min(w * 0.0155, h * 0.026); // ~15.5 px per mm
+
+      // Eye posterior pole / retina X position scaled by axial length
+      const corneaApexX = w * 0.50;
+      const eyeRadiusPx = state.axialLength * scaleMmToPx * 0.52;
+      const eyeCenterX = corneaApexX + eyeRadiusPx;
+      const retinaX = corneaApexX + eyeRadiusPx * 1.92;
+
+      // Optical axis line
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(71, 85, 105, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(16, cy);
+      ctx.lineTo(w - 16, cy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Corrective lens in front of cornea (if |correctiveD| > 0.05)
+      const lensHolderX = corneaApexX - Math.max(46, w * 0.085);
+      if (Math.abs(state.correctiveD) > 0.05) {
+        const lh = Math.min(h * 0.34, 115);
+        const curve = Math.min(18, Math.abs(state.correctiveD) * 2.1);
+        ctx.save();
+        ctx.beginPath();
+        if (state.correctiveD > 0) {
+          // Biconvex corrective lens
+          ctx.moveTo(lensHolderX, cy - lh);
+          ctx.quadraticCurveTo(lensHolderX + curve, cy, lensHolderX, cy + lh);
+          ctx.quadraticCurveTo(lensHolderX - curve, cy, lensHolderX, cy - lh);
+        } else {
+          // Biconcave corrective lens
+          ctx.moveTo(lensHolderX - 6, cy - lh);
+          ctx.quadraticCurveTo(lensHolderX + curve * 0.45, cy, lensHolderX - 6, cy + lh);
+          ctx.lineTo(lensHolderX + 6, cy + lh);
+          ctx.quadraticCurveTo(lensHolderX - curve * 0.45, cy, lensHolderX + 6, cy - lh);
+          ctx.closePath();
+        }
+        ctx.fillStyle = isDark ? 'rgba(129, 140, 248, 0.25)' : 'rgba(79, 70, 229, 0.16)';
+        ctx.fill();
+        ctx.strokeStyle = isDark ? '#818cf8' : '#4f46e5';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Eye globe outline & retina arc
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(eyeCenterX, cy, eyeRadiusPx, 0.42, Math.PI * 2 - 0.42, false);
+      ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Retina highlight arc on posterior wall
+      ctx.beginPath();
+      ctx.arc(eyeCenterX, cy, eyeRadiusPx - 3, Math.PI - 0.65, Math.PI + 0.65, false);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Crystalline lens inside eye
+      const crystX = corneaApexX + eyeRadiusPx * 0.34;
+      const crystH = eyeRadiusPx * 0.48;
+      const crystThick = eyeRadiusPx * (0.11 + (state.lensPower - 12) * 0.008);
+      ctx.beginPath();
+      ctx.moveTo(crystX, cy - crystH);
+      ctx.quadraticCurveTo(crystX + crystThick, cy, crystX, cy + crystH);
+      ctx.quadraticCurveTo(crystX - crystThick, cy, crystX, cy - crystH);
+      ctx.fillStyle = isDark ? 'rgba(34, 211, 238, 0.24)' : 'rgba(2, 132, 199, 0.18)';
+      ctx.fill();
+      ctx.strokeStyle = isDark ? '#22d3ee' : '#0284c7';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+
+      // Compute focal X coordinate
+      const { deltaMm } = computeOpticsMetrics();
+      const focalX = retinaX + deltaMm * scaleMmToPx * 1.45;
+
+      // Parallel incoming rays from left
+      const rayOffsets = [-0.62, -0.34, 0, 0.34, 0.62];
+      const maxRaySpan = eyeRadiusPx * 0.68;
+
+      for (const frac of rayOffsets) {
+        const y0 = cy + frac * maxRaySpan;
+        let yAtLens = y0;
+
+        ctx.save();
+        ctx.strokeStyle = Math.abs(frac) < 0.01
+          ? (isDark ? 'rgba(34, 211, 238, 0.5)' : 'rgba(2, 132, 199, 0.45)')
+          : '#38bdf8';
+        ctx.lineWidth = Math.abs(frac) < 0.01 ? 1.2 : 1.8;
+
+        ctx.beginPath();
+        ctx.moveTo(12, y0);
+
+        if (Math.abs(state.correctiveD) > 0.05) {
+          ctx.lineTo(lensHolderX, y0);
+          // Slight deflection at corrective lens
+          const corrDeflect = -state.correctiveD * frac * 4.2;
+          yAtLens = y0 + corrDeflect;
+          ctx.lineTo(corneaApexX, yAtLens);
+        } else {
+          ctx.lineTo(corneaApexX, yAtLens);
+        }
+
+        // Converge/diverge toward focalX
+        const astOffset = state.preset === 'astigmatism' ? frac * 14 : 0;
+        const targetX = Math.max(corneaApexX + 24, Math.min(w - 14, focalX));
+        const targetY = cy + astOffset;
+
+        // Extend ray past focal point across eye
+        const dx = targetX - corneaApexX;
+        const dy = targetY - yAtLens;
+        const endX = Math.min(w - 14, retinaX + 18);
+        const slope = dx !== 0 ? dy / dx : 0;
+        const endY = yAtLens + slope * (endX - corneaApexX);
+
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+
+        // Intersection dot at retinal plane for blur visualization
+        if (Math.abs(frac) > 0.05) {
+          const retY = yAtLens + slope * (retinaX - corneaApexX);
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(retinaX, retY, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Focal point marker
+      if (focalX > corneaApexX + 16 && focalX < w - 16) {
+        ctx.save();
+        ctx.fillStyle = Math.abs(deltaMm) < 0.4 ? '#10b981' : '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(focalX, cy, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    /* ========================================================================
+       6. STATION 3: CLINICAL VISION & PATHOLOGY ENGINE (IMAGEDATA + SPLIT)
+       ======================================================================== */
+    let baseSceneCanvas = null;
+
+    function ensureBaseSceneCanvas() {
+      const targetW = 720;
+      const targetH = 450;
+      if (baseSceneCanvas && baseSceneCanvas.width === targetW && baseSceneCanvas.height === targetH) {
+        return baseSceneCanvas;
+      }
+
+      const c = document.createElement('canvas');
+      c.width = targetW;
+      c.height = targetH;
+      const ctx = c.getContext('2d');
+
+      // 1. Sky gradient (rich blue to warm horizon)
+      const sky = ctx.createLinearGradient(0, 0, 0, targetH * 0.56);
+      sky.addColorStop(0, '#0c4a6e');
+      sky.addColorStop(0.55, '#0284c7');
+      sky.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, targetW, targetH * 0.58);
+
+      // Sun & warm corona
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(targetW * 0.80, targetH * 0.16, 30, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Distant mountain ridge
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath();
+      ctx.moveTo(0, targetH * 0.52);
+      ctx.lineTo(targetW * 0.18, targetH * 0.34);
+      ctx.lineTo(targetW * 0.38, targetH * 0.46);
+      ctx.lineTo(targetW * 0.62, targetH * 0.30);
+      ctx.lineTo(targetW * 0.86, targetH * 0.45);
+      ctx.lineTo(targetW, targetH * 0.36);
+      ctx.lineTo(targetW, targetH * 0.58);
+      ctx.lineTo(0, targetH * 0.58);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3. Coastal water & foreground meadow with high-contrast color blocks
+      const sea = ctx.createLinearGradient(0, targetH * 0.52, 0, targetH * 0.72);
+      sea.addColorStop(0, '#0369a1');
+      sea.addColorStop(1, '#0f766e');
+      ctx.fillStyle = sea;
+      ctx.fillRect(0, targetH * 0.52, targetW, targetH * 0.20);
+
+      const meadow = ctx.createLinearGradient(0, targetH * 0.68, 0, targetH);
+      meadow.addColorStop(0, '#15803d');
+      meadow.addColorStop(1, '#14532d');
+      ctx.fillStyle = meadow;
+      ctx.fillRect(0, targetH * 0.68, targetW, targetH * 0.32);
+
+      // 4. Clinical Snell / Color Target Board on left-center
+      const bx = 34;
+      const by = 46;
+      const bw = 205;
+      const bh = 250;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 10);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 38px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('E', bx + bw * 0.5, by + 56);
+
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.fillText('F  P  O', bx + bw * 0.5, by + 94);
+
+      ctx.font = '700 18px Inter, sans-serif';
+      ctx.fillText('T  O  Z  L  P', bx + bw * 0.5, by + 128);
+
+      // Chromatic test patches inside board
+      const colors = ['#dc2626', '#16a34a', '#2563eb', '#eab308'];
+      const patchW = 36;
+      const gap = 8;
+      const startX = bx + (bw - (colors.length * patchW + (colors.length - 1) * gap)) / 2;
+      colors.forEach((col, idx) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.roundRect(startX + idx * (patchW + gap), by + 154, patchW, 34, 5);
+        ctx.fill();
+      });
+
+      // Fine grid lines (useful for Amsler / macular distortion perception)
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1;
+      for (let gx = bx + 18; gx < bx + bw - 12; gx += 18) {
+        ctx.beginPath();
+        ctx.moveTo(gx, by + 202);
+        ctx.lineTo(gx, by + bh - 14);
+        ctx.stroke();
+      }
+      for (let gy = by + 202; gy < by + bh - 12; gy += 16) {
+        ctx.beginPath();
+        ctx.moveTo(bx + 14, gy);
+        ctx.lineTo(bx + bw - 14, gy);
+        ctx.stroke();
+      }
+
+      // 5. Wildflower / color markers in foreground
+      const flowerColors = ['#ef4444', '#f97316', '#eab308', '#3b82f6', '#ec4899'];
+      for (let i = 0; i < 24; i++) {
+        const fx = 50 + ((i * 73) % (targetW - 90));
+        const fy = targetH * 0.75 + ((i * 37) % (targetH * 0.20));
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(fx - 1, fy, 2, 12);
+        ctx.fillStyle = flowerColors[i % flowerColors.length];
+        ctx.beginPath();
+        ctx.arc(fx, fy - 2, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      baseSceneCanvas = c;
+      return c;
+    }
+
+    // Color vision deficiency transformation matrices (Brettel / Viénot-style linear RGB approximations)
+    function transformRgbForPathology(r, g, b, mode, sev) {
+      let tr = r;
+      let tg = g;
+      let tb = b;
+
+      if (mode === 'protanopia') {
+        tr = 0.567 * r + 0.433 * g + 0.0 * b;
+        tg = 0.558 * r + 0.442 * g + 0.0 * b;
+        tb = 0.0 * r + 0.242 * g + 0.758 * b;
+      } else if (mode === 'deuteranopia') {
+        tr = 0.625 * r + 0.375 * g + 0.0 * b;
+        tg = 0.700 * r + 0.300 * g + 0.0 * b;
+        tb = 0.0 * r + 0.300 * g + 0.700 * b;
+      } else if (mode === 'tritanopia') {
+        tr = 0.950 * r + 0.050 * g + 0.0 * b;
+        tg = 0.0 * r + 0.433 * g + 0.567 * b;
+        tb = 0.0 * r + 0.475 * g + 0.525 * b;
+      } else if (mode === 'cataract') {
+        // Contrast reduction + brunescent yellowing + veiling glare
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const cScale = 1 - 0.55 * sev;
+        const nr = lum + (r - lum) * cScale;
+        const ng = lum + (g - lum) * cScale;
+        const nb = lum + (b - lum) * cScale;
+        tr = Math.min(255, nr * (1 - 0.08 * sev) + 28 * sev);
+        tg = Math.min(255, ng * (1 - 0.14 * sev) + 20 * sev);
+        tb = Math.max(0, nb * (1 - 0.42 * sev) + 8 * sev);
+        return [
+          r + (tr - r) * sev,
+          g + (tg - g) * sev,
+          b + (tb - b) * sev
+        ];
+      }
+
+      return [
+        r + (tr - r) * sev,
+        g + (tg - g) * sev,
+        b + (tb - b) * sev
+      ];
+    }
+
+    function updateSwatches() {
+      const sev = state.severity / 100;
+      const baseSwatches = [
+        { id: 'sim-swatch-red', rgb: [220, 38, 38] },
+        { id: 'sim-swatch-green', rgb: [22, 163, 74] },
+        { id: 'sim-swatch-blue', rgb: [37, 99, 235] },
+        { id: 'sim-swatch-yellow', rgb: [234, 179, 8] }
+      ];
+
+      for (const item of baseSwatches) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const [nr, ng, nb] = transformRgbForPathology(
+          item.rgb[0],
+          item.rgb[1],
+          item.rgb[2],
+          state.pathology,
+          sev
+        );
+        el.style.background = `rgb(${Math.round(nr)}, ${Math.round(ng)}, ${Math.round(nb)})`;
+      }
+    }
+
+    function updatePathologyUI() {
+      document.getElementById('val-severity').textContent = `${state.severity}%`;
+      document.getElementById('val-split').textContent = `${state.splitPercent}%`;
+
+      document.querySelectorAll('#pathology-list .chip-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.path === state.pathology);
+      });
+
+      const info = PATHOLOGY_DETAILS[state.pathology] || PATHOLOGY_DETAILS.normal;
+      document.getElementById('path-detail-title').textContent = info.title[state.lang];
+      document.getElementById('path-detail-sub').textContent = info.sub[state.lang];
+      document.getElementById('path-detail-tag').textContent = info.tag[state.lang];
+      document.getElementById('path-detail-mechanism').textContent = info.mechanism[state.lang];
+      document.getElementById('path-detail-signs').textContent = info.signs[state.lang];
+
+      updateSwatches();
+    }
+
+    function renderPathologyCanvas() {
+      const canvas = document.getElementById('pathology-canvas');
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const base = ensureBaseSceneCanvas();
+
+      // Draw normal scene across full canvas first
+      ctx.drawImage(base, 0, 0, w, h);
+
+      const sev = state.severity / 100;
+      const splitX = (state.splitPercent / 100) * w;
+
+      if (splitX > 1 && state.pathology !== 'normal' && sev > 0) {
+        // Create offscreen buffer for pathology simulation on left split region
+        const off = document.createElement('canvas');
+        off.width = Math.max(1, Math.round(splitX));
+        off.height = Math.max(1, Math.round(h));
+        const octx = off.getContext('2d');
+
+        // Cataract blur prior to pixel scatter
+        if (state.pathology === 'cataract') {
+          octx.filter = `blur(${(sev * 7.5).toFixed(2)}px)`;
+        } else if (state.pathology === 'amd') {
+          octx.filter = `blur(${(sev * 2.2).toFixed(2)}px)`;
+        }
+        octx.drawImage(base, 0, 0, w, h);
+        octx.filter = 'none';
+
+        // Pixel-level color/contrast transform for RGB pathologies & cataract
+        if (['protanopia', 'deuteranopia', 'tritanopia', 'cataract'].includes(state.pathology)) {
+          const imgData = octx.getImageData(0, 0, off.width, off.height);
+          const data = imgData.data;
+          for (let i = 0; i < data.length; i += 4) {
+            const [tr, tg, tb] = transformRgbForPathology(
+              data[i],
+              data[i + 1],
+              data[i + 2],
+              state.pathology,
+              sev
+            );
+            data[i] = tr;
+            data[i + 1] = tg;
+            data[i + 2] = tb;
+          }
+          octx.putImageData(imgData, 0, 0);
+        }
+
+        // Cataract veiling glare overlay
+        if (state.pathology === 'cataract') {
+          const glare = octx.createRadialGradient(w * 0.8, h * 0.16, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+          glare.addColorStop(0, `rgba(254, 249, 195, ${(0.42 * sev).toFixed(2)})`);
+          glare.addColorStop(1, `rgba(254, 240, 138, ${(0.18 * sev).toFixed(2)})`);
+          octx.fillStyle = glare;
+          octx.fillRect(0, 0, off.width, off.height);
+        }
+
+        // Glaucoma peripheral tunnel scotoma
+        if (state.pathology === 'glaucoma') {
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const innerR = Math.max(22, Math.min(w, h) * (0.48 - sev * 0.34));
+          const outerR = Math.max(w, h) * 0.72;
+          const grad = octx.createRadialGradient(cx, cy, innerR * 0.65, cx, cy, outerR);
+          grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          grad.addColorStop(0.55, `rgba(4, 7, 14, ${(0.55 * sev).toFixed(2)})`);
+          grad.addColorStop(1, `rgba(2, 4, 10, ${(0.97 * sev).toFixed(2)})`);
+          octx.fillStyle = grad;
+          octx.fillRect(0, 0, off.width, off.height);
+        }
+
+        // Age-related Macular Degeneration (central scotoma)
+        if (state.pathology === 'amd') {
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const scotomaR = Math.max(24, Math.min(w, h) * (0.07 + sev * 0.17));
+          const grad = octx.createRadialGradient(cx, cy, scotomaR * 0.25, cx, cy, scotomaR * 1.35);
+          grad.addColorStop(0, `rgba(24, 24, 27, ${(0.88 * sev).toFixed(2)})`);
+          grad.addColorStop(0.65, `rgba(63, 63, 70, ${(0.58 * sev).toFixed(2)})`);
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          octx.fillStyle = grad;
+          octx.fillRect(0, 0, off.width, off.height);
+        }
+
+        ctx.drawImage(off, 0, 0);
+      }
+
+      // Draw split divider line & handle
+      if (splitX > 0 && splitX < w) {
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = 'rgba(0,0,0,0.6)';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.moveTo(splitX, 0);
+        ctx.lineTo(splitX, h);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(splitX, h * 0.5, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#22d3ee';
+        ctx.font = '700 11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⇄', splitX, h * 0.5 + 0.5);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function renderAllCanvases() {
+      renderAnatomyCanvas();
+      renderOpticsCanvas();
+      renderPathologyCanvas();
+    }
+
+    /* ========================================================================
+       7. EVENT WIRING & INITIALIZATION
+       ======================================================================== */
+    function bindEvents() {
+      // Language buttons
+      document.querySelectorAll('.seg-btn[data-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+      });
+
+      // Theme button
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      // Station tabs
+      document.getElementById('tab-anatomy').addEventListener('click', () => switchStation('anatomy'));
+      document.getElementById('tab-optics').addEventListener('click', () => switchStation('optics'));
+      document.getElementById('tab-pathology').addEventListener('click', () => switchStation('pathology'));
+
+      // Station 1 controls
+      document.getElementById('dissection-slider').addEventListener('input', (e) => {
+        state.dissection = Number(e.target.value);
+        document.getElementById('val-dissection').textContent = `${state.dissection}%`;
+        renderAnatomyCanvas();
+      });
+
+      document.getElementById('toggle-labels').addEventListener('change', (e) => {
+        state.showLabels = e.target.checked;
+        renderAnatomyCanvas();
+      });
+
+      document.getElementById('toggle-axes').addEventListener('change', (e) => {
+        state.showAxes = e.target.checked;
+        renderAnatomyCanvas();
+      });
+
+      document.getElementById('btn-reset-anatomy').addEventListener('click', () => {
+        state.dissection = 25;
+        state.showLabels = true;
+        state.showAxes = true;
+        state.selectedStructure = 'fovea';
+        document.getElementById('dissection-slider').value = '25';
+        document.getElementById('val-dissection').textContent = '25%';
+        document.getElementById('toggle-labels').checked = true;
+        document.getElementById('toggle-axes').checked = true;
+        buildStructureChips();
+        updateStructureDetailCard();
+        renderAnatomyCanvas();
+      });
+
+      const anatCanvas = document.getElementById('anatomy-canvas');
+      anatCanvas.addEventListener('mousemove', (e) => {
+        const hit = hitTestAnatomy(e.clientX, e.clientY);
+        if (hit !== state.hoveredStructure) {
+          state.hoveredStructure = hit;
+          anatCanvas.style.cursor = hit ? 'pointer' : 'crosshair';
+          renderAnatomyCanvas();
+        }
+      });
+
+      anatCanvas.addEventListener('mouseleave', () => {
+        if (state.hoveredStructure !== null) {
+          state.hoveredStructure = null;
+          renderAnatomyCanvas();
+        }
+      });
+
+      anatCanvas.addEventListener('click', (e) => {
+        const hit = hitTestAnatomy(e.clientX, e.clientY);
+        if (hit && ANATOMY_DATA[hit]) {
+          state.selectedStructure = hit;
+          buildStructureChips();
+          updateStructureDetailCard();
+          renderAnatomyCanvas();
+        }
+      });
+
+      // Station 2 controls
+      document.querySelectorAll('#optics-presets .chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyOpticsPreset(btn.dataset.preset));
+      });
+
+      document.getElementById('axial-slider').addEventListener('input', (e) => {
+        state.axialLength = Number(e.target.value);
+        updateOpticsUI();
+        renderOpticsCanvas();
+      });
+
+      document.getElementById('lens-power-slider').addEventListener('input', (e) => {
+        state.lensPower = Number(e.target.value);
+        updateOpticsUI();
+        renderOpticsCanvas();
+      });
+
+      document.getElementById('corrective-slider').addEventListener('input', (e) => {
+        state.correctiveD = Number(e.target.value);
+        updateOpticsUI();
+        renderOpticsCanvas();
+      });
+
+      document.getElementById('btn-reset-optics').addEventListener('click', () => {
+        applyOpticsPreset('emmetropia');
+      });
+
+      // Station 3 controls
+      document.querySelectorAll('#pathology-list .chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.pathology = btn.dataset.path;
+          updatePathologyUI();
+          renderPathologyCanvas();
+        });
+      });
+
+      document.getElementById('severity-slider').addEventListener('input', (e) => {
+        state.severity = Number(e.target.value);
+        updatePathologyUI();
+        renderPathologyCanvas();
+      });
+
+      document.getElementById('split-slider').addEventListener('input', (e) => {
+        state.splitPercent = Number(e.target.value);
+        updatePathologyUI();
+        renderPathologyCanvas();
+      });
+
+      document.getElementById('btn-reset-pathology').addEventListener('click', () => {
+        state.pathology = 'normal';
+        state.severity = 55;
+        state.splitPercent = 50;
+        document.getElementById('severity-slider').value = '55';
+        document.getElementById('split-slider').value = '50';
+        updatePathologyUI();
+        renderPathologyCanvas();
+      });
+
+      // Direct drag on pathology canvas to adjust split curtain
+      const pathCanvas = document.getElementById('pathology-canvas');
+      let draggingSplit = false;
+
+      const updateSplitFromPointer = (clientX) => {
+        const rect = pathCanvas.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const pct = Math.max(0, Math.min(100, Math.round(((clientX - rect.left) / rect.width) * 100)));
+        state.splitPercent = pct;
+        document.getElementById('split-slider').value = String(pct);
+        document.getElementById('val-split').textContent = `${pct}%`;
+        renderPathologyCanvas();
+      };
+
+      pathCanvas.addEventListener('mousedown', (e) => {
+        draggingSplit = true;
+        updateSplitFromPointer(e.clientX);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (draggingSplit) updateSplitFromPointer(e.clientX);
+      });
+      window.addEventListener('mouseup', () => {
+        draggingSplit = false;
+      });
+
+      pathCanvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          draggingSplit = true;
+          updateSplitFromPointer(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      pathCanvas.addEventListener('touchmove', (e) => {
+        if (draggingSplit && e.touches.length > 0) {
+          updateSplitFromPointer(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      pathCanvas.addEventListener('touchend', () => {
+        draggingSplit = false;
+      });
+
+      // Responsive canvas redraw
+      window.addEventListener('resize', () => {
+        renderAllCanvases();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      buildStructureChips();
+      updateStructureDetailCard();
+      updateOpticsUI();
+      updatePathologyUI();
+      applyTheme('dark');
+      renderAllCanvases();
+    });
+  </script>
+</body>
+</html>
