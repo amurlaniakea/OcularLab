@@ -7,6 +7,8 @@
 
 **Demo:** https://amurlaniakea.github.io/OcularLab/ · ES / EN / FR · un solo `index.html`, sin dependencias ni peticiones externas.
 
+![OcularLab: corte horizontal del globo ocular con rótulos, capas disecables y ficha de la estructura seleccionada](docs/captura-ocularlab.png)
+
 OcularLab es una herramienta educativa interactiva para estudiantes de medicina, enfermería, optometría y ciencias de la visión.
 
 > **Aviso.** Usa modelos simplificados con fines didácticos. No sirve para diagnosticar ni tratar, ni sustituye una exploración oftalmológica u optométrica.
