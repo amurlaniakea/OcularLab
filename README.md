@@ -20,7 +20,7 @@ OcularLab es una herramienta educativa interactiva para estudiantes de medicina,
 ## Modelo y límites (para docentes)
 
 - **Óptica.** Ojo reducido en aproximación paraxial: vergencia necesaria `P = n′ / d`, con `n′ = 1,336` y `d` = distancia del segundo plano principal a la retina. El ojo de referencia (24,0 mm; córnea 40 D + cristalino 19 D = 59 D) es emétrope por construcción (error 0 D). Convención clínica: miopía < 0, hipermetropía > 0; se informa el equivalente esférico. Incluye: lente correctora a 12 mm del ojo (con efecto de la distancia al vértice), objeto a distancia finita, acomodación limitada por la edad (amplitud media de Hofstetter, 18,5 − 0,30 × edad) y astigmatismo regular con dos meridianos (intervalo de Sturm). No incluye aberraciones, difracción ni variación de la pupila.
-- **Color.** Las dicromacias usan matrices lineales aproximadas aplicadas directamente a valores sRGB (sin linealizar), por lo que son orientativas.
+- **Color.** Las dicromacias (protanopía, deuteranopía, tritanopía) usan las matrices de Machado, Oliveira y Fernandes (2009, *IEEE TVCG* 15(6):1291-1298) aplicadas en RGB lineal; la severidad intermedia interpola linealmente con la identidad. La simulación es una aproximación: no sustituye a una prueba diagnóstica de visión del color.
 - **Contenido médico.** Las fichas no citan fuentes y no han sido revisadas por un profesional sanitario; revísalas antes de usarlas como material evaluable.
 
 ## Ejecutar y probar

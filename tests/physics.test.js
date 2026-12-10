@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadApp } from './helpers/load-app.js';
 
 describe('Óptica: modelo de ojo reducido (computeOpticsMetrics)', () => {
@@ -213,5 +214,44 @@ describe('Óptica v2: cerca, acomodación, presbicia y astigmatismo', () => {
     const m = setup({});
     const r = app.call('traceOpticsRay', 2.0, 'v');
     assert.ok(Math.abs(r.focusS - m.retinaDistanceMm) < 0.01);
+  });
+});
+
+describe('Dicromacias: matrices de Machado et al. (2009) en RGB lineal', () => {
+  let app;
+  before(() => { app = loadApp(); });
+  const tf = (rgb, mode, sev = 1) => app.call('transformRgbForPathology', ...rgb, mode, sev);
+
+  it('las filas de cada matriz suman 1 (los acromáticos se conservan)', () => {
+    const M = vm.runInContext('DICHROMACY_MATRICES', app.ctx);
+    for (const mode of ['protanopia', 'deuteranopia', 'tritanopia']) {
+      for (const row of M[mode]) assert.ok(Math.abs(row.reduce((a, b) => a + b, 0) - 1) < 1e-5, mode);
+    }
+  });
+
+  it('valores de referencia (calculados aparte con las mismas matrices) para colores primarios, severidad 1.0', () => {
+    const cases = [
+      ['protanopia', [255, 0, 0], [108.79, 95.03, 0.0]],
+      ['protanopia', [0, 255, 0], [255.0, 229.35, 0.0]],
+      ['deuteranopia', [255, 0, 0], [163.22, 144.28, 0.0]],
+      ['deuteranopia', [0, 255, 0], [238.69, 214.01, 58.44]],
+      ['tritanopia', [0, 0, 255], [0.0, 107.2, 149.76]]
+    ];
+    for (const [mode, rgb, expected] of cases) {
+      const out = tf(rgb, mode);
+      out.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 0.05, `${mode} ${rgb} canal ${i}: ${v.toFixed(2)} vs ${expected[i]}`));
+    }
+  });
+
+  it('severidad 0.5 queda entre el original y la simulación completa (en cada canal, espacio sRGB)', () => {
+    for (const mode of ['protanopia', 'deuteranopia', 'tritanopia']) {
+      const rgb = [200, 40, 90];
+      const half = tf(rgb, mode, 0.5);
+      const full = tf(rgb, mode, 1);
+      half.forEach((v, i) => {
+        const lo = Math.min(rgb[i], full[i]) - 1, hi = Math.max(rgb[i], full[i]) + 1;
+        assert.ok(v >= lo && v <= hi, `${mode} canal ${i}: ${v} fuera de [${lo}, ${hi}]`);
+      });
+    }
   });
 });
