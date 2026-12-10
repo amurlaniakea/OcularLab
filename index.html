@@ -388,11 +388,12 @@
 
     @media (max-width: 1060px) {
       .lab-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
     .panel-card {
+      min-width: 0;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
@@ -860,7 +861,7 @@
       <button class="station-tab" role="tab" id="tab-anatomy" aria-selected="true" aria-controls="panel-anatomy">
         <span class="station-num">01</span>
         <span>
-          <span class="station-tab-title" id="tab1-title">Anatomía Sagital Interactiva</span>
+          <span class="station-tab-title" id="tab1-title">Anatomía Ocular Interactiva</span>
           <span class="station-tab-desc" id="tab1-desc">Disección multicapa y ficha histofisiológica</span>
         </span>
       </button>
@@ -889,7 +890,7 @@
       <div class="lab-grid">
         <div class="panel-card">
           <div class="card-header">
-            <h2 class="card-title" id="anat-canvas-title">Corte Sagital y Disección Multicapa del Globo Ocular</h2>
+            <h2 class="card-title" id="anat-canvas-title">Corte Horizontal y Disección Multicapa del Globo Ocular</h2>
             <span class="card-tag" id="anat-hit-hint">Haz clic en una estructura</span>
           </div>
 
@@ -1165,13 +1166,13 @@
         subtitle: 'Laboratorio visual interactivo de anatomía ocular, refracción y patologías clínicas',
         themeLight: 'Claro',
         themeDark: 'Oscuro',
-        tab1Title: 'Anatomía Sagital Interactiva',
+        tab1Title: 'Anatomía Ocular Interactiva',
         tab1Desc: 'Disección multicapa y ficha histofisiológica',
         tab2Title: 'Simulador Óptico y Refracción',
         tab2Desc: 'Trazado de rayos, ametropías y lentes correctoras',
         tab3Title: 'Cámara de Visión y Patologías',
         tab3Desc: 'Simulación clínica de visión y comparación directa',
-        anatCanvasTitle: 'Corte Sagital y Disección Multicapa del Globo Ocular',
+        anatCanvasTitle: 'Corte Horizontal y Disección Multicapa del Globo Ocular',
         anatHitHint: 'Haz clic en una estructura',
         lblDissection: 'Disección de Capas Externas a Internas (Esclerótica ➔ Coroides ➔ Retina)',
         lblToggleLabels: 'Etiquetas anatómicas',
@@ -1201,6 +1202,11 @@
         lblPathSigns: 'Hallazgos Clínicos y Signos de Alarma',
         footerNote: 'OcularLab — Herramienta educativa de anatomía ocular, óptica fisiológica y simulación patológica.',
         footerDisclaimer: 'Herramienta educativa con modelos simplificados: no sirve para diagnosticar, tratar ni sustituir una exploración oftalmológica o optométrica.',
+        anatSectionNote: 'Ojo derecho · corte horizontal (vista superior)',
+        lblNasal: 'Nasal',
+        lblTemporal: 'Temporal',
+        lblAxisOptical: '— eje óptico',
+        lblAxisVisual: '— eje visual (fóvea ↔ punto nodal)',
         presets: {
           emmetropia: 'Emetropía',
           myopia: 'Miopía',
@@ -1223,13 +1229,13 @@
         subtitle: 'Interactive visual laboratory for ocular anatomy, refraction, and clinical pathologies',
         themeLight: 'Light',
         themeDark: 'Dark',
-        tab1Title: 'Interactive Sagittal Anatomy',
+        tab1Title: 'Interactive Eye Anatomy',
         tab1Desc: 'Multi-layer dissection & histophysiological card',
         tab2Title: 'Optical & Refraction Simulator',
         tab2Desc: 'Ray tracing, refractive errors & corrective lenses',
         tab3Title: 'Vision & Pathology Camera',
         tab3Desc: 'Clinical vision simulation & split comparison',
-        anatCanvasTitle: 'Sagittal Cross-Section & Multi-Layer Ocular Dissection',
+        anatCanvasTitle: 'Horizontal Section & Multi-Layer Dissection of the Eye',
         anatHitHint: 'Click any structure',
         lblDissection: 'Outer-to-Inner Layer Dissection (Sclera ➔ Choroid ➔ Retina)',
         lblToggleLabels: 'Anatomical labels',
@@ -1259,6 +1265,11 @@
         lblPathSigns: 'Clinical Findings & Red Flags',
         footerNote: 'OcularLab — Educational tool for ocular anatomy, physiological optics, and pathology simulation.',
         footerDisclaimer: 'Educational tool using simplified models: it must not be used to diagnose, treat, or replace an ophthalmic or optometric examination.',
+        anatSectionNote: 'Right eye · horizontal section (superior view)',
+        lblNasal: 'Nasal',
+        lblTemporal: 'Temporal',
+        lblAxisOptical: '— optical axis',
+        lblAxisVisual: '— visual axis (fovea ↔ nodal point)',
         presets: {
           emmetropia: 'Emmetropia',
           myopia: 'Myopia',
@@ -1281,13 +1292,13 @@
         subtitle: 'Laboratoire visuel interactif d’anatomie oculaire, réfraction et pathologies cliniques',
         themeLight: 'Clair',
         themeDark: 'Sombre',
-        tab1Title: 'Anatomie Sagittale Interactive',
+        tab1Title: 'Anatomie Oculaire Interactive',
         tab1Desc: 'Dissection multicouche et fiche histophysiologique',
         tab2Title: 'Simulateur Optique & Réfraction',
         tab2Desc: 'Tracé de rayons, amétropies et verres correcteurs',
         tab3Title: 'Caméra de Vision & Pathologies',
         tab3Desc: 'Simulation clinique de la vision et comparaison directe',
-        anatCanvasTitle: 'Coupe Sagittale et Dissection Multicouche du Globe Oculaire',
+        anatCanvasTitle: 'Coupe horizontale et dissection multicouche du globe oculaire',
         anatHitHint: 'Cliquez sur une structure',
         lblDissection: 'Dissection des Couches Externes vers Internes (Sclère ➔ Choroïde ➔ Rétine)',
         lblToggleLabels: 'Étiquettes anatomiques',
@@ -1317,6 +1328,11 @@
         lblPathSigns: 'Signes Cliniques et Signaux d’Alerte',
         footerNote: 'OcularLab — Outil éducatif d’anatomie oculaire, d’optique physiologique et de pathologie.',
         footerDisclaimer: 'Outil pédagogique reposant sur des modèles simplifiés : il ne permet ni de diagnostiquer ni de traiter, et ne remplace pas un examen ophtalmologique ou optométrique.',
+        anatSectionNote: 'Œil droit · coupe horizontale (vue supérieure)',
+        lblNasal: 'Nasal',
+        lblTemporal: 'Temporal',
+        lblAxisOptical: '— axe optique',
+        lblAxisVisual: '— axe visuel (fovéa ↔ point nodal)',
         presets: {
           emmetropia: 'Emmétropie',
           myopia: 'Myopie',
@@ -1377,6 +1393,26 @@
           fr: 'Le kératocône entraîne une ectasie conique et un astigmatisme irrégulier ; l’œdème cornéen traduit une défaillance endothéliale.'
         }
       },
+      aqueous: {
+        layerTag: { es: 'Medio refractivo · cámaras anterior y posterior', en: 'Refractive medium · anterior & posterior chambers', fr: 'Milieu réfractif · chambres antérieure et postérieure' },
+        name: { es: 'Humor Acuoso', en: 'Aqueous Humor', fr: 'Humeur Aqueuse' },
+        latin: 'Humor aquosus (n ≈ 1.336)',
+        histology: {
+          es: 'Líquido transparente y acelular que llena la cámara anterior (entre córnea e iris) y la cámara posterior (entre iris y cristalino); volumen total ≈ 0,25 mL. Lo secreta el epitelio ciliar no pigmentado de los procesos ciliares.',
+          en: 'Clear, acellular fluid filling the anterior chamber (between cornea and iris) and the posterior chamber (between iris and lens); total volume ≈ 0.25 mL. It is secreted by the non-pigmented ciliary epithelium of the ciliary processes.',
+          fr: 'Liquide clair et acellulaire remplissant la chambre antérieure (entre cornée et iris) et la chambre postérieure (entre iris et cristallin) ; volume total ≈ 0,25 mL. Il est sécrété par l’épithélium ciliaire non pigmenté des procès ciliaires.'
+        },
+        physiology: {
+          es: 'Nutre la córnea y el cristalino (avasculares), mantiene la presión intraocular (≈ 10–21 mmHg) y transmite la luz (n ≈ 1,336). Fluye por la pupila y drena por la malla trabecular y el canal de Schlemm, en el ángulo iridocorneal.',
+          en: 'Nourishes the avascular cornea and lens, maintains intraocular pressure (≈ 10–21 mmHg) and transmits light (n ≈ 1.336). It flows through the pupil and drains via the trabecular meshwork and Schlemm’s canal at the iridocorneal angle.',
+          fr: 'Nourrit la cornée et le cristallin (avasculaires), maintient la pression intraoculaire (≈ 10–21 mmHg) et transmet la lumière (n ≈ 1,336). Il traverse la pupille et s’évacue par le trabéculum et le canal de Schlemm, dans l’angle irido-cornéen.'
+        },
+        clinical: {
+          es: 'Un drenaje insuficiente eleva la presión intraocular, principal factor de riesgo modificable del glaucoma; el cierre angular agudo es una urgencia oftalmológica.',
+          en: 'Impaired drainage raises intraocular pressure, the main modifiable risk factor for glaucoma; acute angle closure is an ophthalmic emergency.',
+          fr: 'Un drainage insuffisant élève la pression intraoculaire, principal facteur de risque modifiable du glaucome ; la fermeture aiguë de l’angle est une urgence ophtalmologique.'
+        }
+      },
       iris: {
         layerTag: { es: 'Úvea anterior', en: 'Anterior uvea', fr: 'Uvée antérieure' },
         name: { es: 'Iris y Pupila', en: 'Iris & Pupil', fr: 'Iris et Pupille' },
@@ -1395,6 +1431,26 @@
           es: 'La anisocoria y los defectos pupilares aferentes relativos (pupila de Marcus Gunn) orientan hacia lesiones neurológicas o de la vía óptica.',
           en: 'Anisocoria and relative afferent pupillary defects (Marcus Gunn pupil) point toward neurologic or optic pathway lesions.',
           fr: 'L’anisocorie et le déficit pupillaire afférent relatif (pupille de Marcus Gunn) orientent vers une atteinte des voies optiques.'
+        }
+      },
+      ciliary: {
+        layerTag: { es: 'Úvea intermedia', en: 'Middle uvea', fr: 'Uvée moyenne' },
+        name: { es: 'Cuerpo Ciliar y Zónula', en: 'Ciliary Body & Zonule', fr: 'Corps Ciliaire et Zonule' },
+        latin: 'Corpus ciliare · Zonula ciliaris',
+        histology: {
+          es: 'Anillo de úvea entre la ora serrata y la raíz del iris: el músculo ciliar (liso, con fibras longitudinales, circulares y radiales) y los procesos ciliares, cubiertos por epitelio de dos capas. Las fibras zonulares unen los procesos al ecuador del cristalino.',
+          en: 'Ring of uvea between the ora serrata and the iris root: the ciliary muscle (smooth muscle with longitudinal, circular and radial fibers) and the ciliary processes, covered by a two-layered epithelium. Zonular fibers connect the processes to the lens equator.',
+          fr: 'Anneau d’uvée entre l’ora serrata et la racine de l’iris : le muscle ciliaire (lisse, à fibres longitudinales, circulaires et radiaires) et les procès ciliaires, recouverts d’un épithélium bistratifié. Les fibres zonulaires relient les procès à l’équateur du cristallin.'
+        },
+        physiology: {
+          es: 'El músculo ciliar, inervado por el parasimpático (III par craneal), se contrae en la acomodación: relaja la zónula y el cristalino se vuelve más convexo para ver de cerca. Los procesos ciliares producen el humor acuoso.',
+          en: 'The ciliary muscle, supplied by the parasympathetic system (cranial nerve III), contracts during accommodation: the zonule relaxes and the lens becomes more convex for near vision. The ciliary processes produce the aqueous humor.',
+          fr: 'Le muscle ciliaire, innervé par le parasympathique (nerf crânien III), se contracte lors de l’accommodation : la zonule se relâche et le cristallin devient plus convexe pour la vision de près. Les procès ciliaires produisent l’humeur aqueuse.'
+        },
+        clinical: {
+          es: 'La uveítis anterior (iridociclitis) causa dolor, fotofobia y ojo rojo; los cicloplégicos paralizan la acomodación. Con la edad, la rigidez del cristalino y la menor eficacia acomodativa producen la presbicia.',
+          en: 'Anterior uveitis (iridocyclitis) causes pain, photophobia and a red eye; cycloplegic drugs paralyze accommodation. With age, lens stiffening and reduced accommodative efficiency produce presbyopia.',
+          fr: 'L’uvéite antérieure (iridocyclite) provoque douleur, photophobie et œil rouge ; les cycloplégiques paralysent l’accommodation. Avec l’âge, la rigidité du cristallin et la moindre efficacité accommodative entraînent la presbytie.'
         }
       },
       lens: {
@@ -1803,6 +1859,47 @@
       anatomyRegions.push({ id, path2d });
     }
 
+    /* ========================================================================
+       GEOMETRÍA ANATÓMICA DEL GLOBO OCULAR (en mm; ojo derecho, corte horizontal)
+       Coordenadas: x sobre el eje óptico con el vértice corneal en x = 0 y la retina
+       en x < 0; y > 0 = lado nasal (arriba en pantalla). Valores medios del ojo adulto
+       (esquemas de ojo de Gullstrand/Le Grand; cifras redondeadas con fines didácticos).
+       ======================================================================== */
+    function buildEyeGeometry(axialLength = 24.0) {
+      const a = 5.85;              // semicuerda del limbo (diámetro limbal ≈ 11.7 mm)
+      const Rc = 7.8;              // radio de curvatura corneal anterior
+      const tCornea = 0.55;        // espesor corneal central
+      const Rcp = 6.65;            // radio corneal posterior (cara posterior más curva)
+      const xj = -Rc + Math.sqrt(Rc * Rc - a * a);          // unión córnea-esclera (limbo)
+      const pole = -axialLength;
+      // Esfera escleral que pasa por el limbo y por el polo posterior
+      const xc = (pole * pole - xj * xj - a * a) / (2 * (pole - xj));
+      const Rg = xc - pole;
+      const aqueousDepth = 3.1;    // profundidad de la cámara anterior
+      const lensAntX = -(tCornea + aqueousDepth);
+      const lensHalfDiameter = 4.6;
+      const sAnt = 1.2, sPost = 2.15, band = 0.45;           // sagitas y banda ecuatorial
+      const Ra = (lensHalfDiameter ** 2 + sAnt ** 2) / (2 * sAnt);
+      const Rp = (lensHalfDiameter ** 2 + sPost ** 2) / (2 * sPost);
+      const xe1 = lensAntX - sAnt;
+      const xe2 = xe1 - band;
+      const lensPostX = xe2 - sPost;
+      return {
+        axialLength, a, Rc, Rcp, tCornea, xj, xc, Rg, pole,
+        corneaCenterX: -Rc, corneaPostCenterX: -tCornea - Rcp,
+        scleraT: 0.9, choroidT: 0.35, retinaT: 0.3,
+        aqueousDepth, lensAntX, lensPostX, lensHalfDiameter, sAnt, sPost, band, Ra, Rp, xe1, xe2,
+        lensAntCenterX: lensAntX - Ra, lensPostCenterX: lensPostX + Rp,
+        lensThickness: lensAntX - lensPostX,
+        pupilHalf: 1.5, irisT: 0.4,
+        oraDeg: 48, discDeg: 15, foveaDeg: 5     // papila 15° nasal, fóvea 5° temporal
+      };
+    }
+    const EYE_GEOM = buildEyeGeometry(24.0);
+
+    function lensAntSurfaceX(g, y) { return g.lensAntCenterX + Math.sqrt(g.Ra * g.Ra - y * y); }
+    function lensPostSurfaceX(g, y) { return g.lensPostCenterX - Math.sqrt(g.Rp * g.Rp - y * y); }
+
     function renderAnatomyCanvas() {
       const canvas = document.getElementById('anatomy-canvas');
       const rect = canvas.getBoundingClientRect();
@@ -1821,300 +1918,353 @@
       anatomyRegions.length = 0;
 
       const isDark = state.theme === 'dark';
+      const T = I18N[state.lang] || I18N.es;
       ctx.fillStyle = isDark ? '#050b14' : '#e7f0f9';
       ctx.fillRect(0, 0, w, h);
 
-      // Geometry setup: sagittal cross section facing right (+X is anterior/cornea, -X is posterior/fovea & optic nerve)
-      const cx = w * 0.48;
-      const cy = h * 0.52;
-      const R = Math.min(w * 0.31, h * 0.39);
+      const g = EYE_GEOM;
+      const d = state.dissection / 100;                      // 0 = capas externas íntegras, 1 = capas internas a la vista
+      const compact = w < 520;
+      const labelZone = compact ? 10 : Math.max(96, Math.min(150, w * 0.17));
+      const u = Math.min((w - 2 * labelZone) / 29.5, (h * 0.9) / 26);   // px por mm
+      const ox = w / 2 + 14.15 * u;
+      const oy = h * 0.5;
+      const P = (x, y) => [ox + x * u, oy - y * u];
+      const rad = (deg) => deg * Math.PI / 180;
 
-      const dFactor = state.dissection / 100; // 0 = outer sclera intact, 1 = inner retina/vitreous/lens highlighted
+      const polyPath = (pts) => {
+        const p = new Path2D();
+        pts.forEach(([x, y], i) => {
+          const [a, b] = P(x, y);
+          if (i === 0) p.moveTo(a, b); else p.lineTo(a, b);
+        });
+        p.closePath();
+        return p;
+      };
+      const joinPaths = (list) => {
+        const p = new Path2D();
+        list.forEach((q) => p.addPath(q));
+        return p;
+      };
+      const sampleY = (x0y0, x1y1, n, fx) => {
+        const out = [];
+        for (let i = 0; i <= n; i++) {
+          const y = x0y0 + (x1y1 - x0y0) * i / n;
+          out.push([fx(y), y]);
+        }
+        return out;
+      };
+      const arcPts = (R, t0, t1, n = 56) => {
+        const out = [];
+        for (let i = 0; i <= n; i++) {
+          const t = t0 + (t1 - t0) * i / n;
+          out.push([g.xc + R * Math.cos(t), R * Math.sin(t)]);
+        }
+        return out;
+      };
+      const ringPts = (Ro, Ri, t0, t1) => arcPts(Ro, t0, t1).concat(arcPts(Ri, t1, t0));
+      const globePt = (R, deg) => [g.xc + R * Math.cos(rad(deg)), R * Math.sin(rad(deg))];
 
-      // Optional optical & visual axes
+      const Rsi = g.Rg - g.scleraT;                    // cara interna de la esclerótica
+      const Rch = Rsi - g.choroidT;                    // cara interna de la coroides
+      const Rre = Rch - g.retinaT;                     // cara interna de la retina
+      const limbusDeg = Math.asin(g.a / g.Rg) * 180 / Math.PI;
+      const ora = g.oraDeg;
+
+      // Paleta (clara/oscura)
+      const C = isDark ? {
+        sclera: '#d8d4c8', scleraLine: '#9c978a', choroid: '#6e2a1e', choroidLine: '#3a130b',
+        retina: '#e58f66', retinaLine: '#b45f38', vitreous: 'rgba(125, 190, 235, 0.10)',
+        aqueous: 'rgba(147, 210, 250, 0.20)', cornea: 'rgba(190, 232, 255, 0.34)', corneaLine: '#38bdf8',
+        iris: '#4a86b5', irisLine: '#8fc4ea', ciliary: '#a8705a', ciliaryLine: '#6a4030',
+        nerve: '#ece3c2', nerveLine: '#a89a62', text: '#e2e8f0', muted: '#94a3b8'
+      } : {
+        sclera: '#f1efe6', scleraLine: '#8d8878', choroid: '#8a3426', choroidLine: '#4a1a10',
+        retina: '#ee9f78', retinaLine: '#b45f38', vitreous: 'rgba(90, 160, 210, 0.14)',
+        aqueous: 'rgba(120, 190, 240, 0.28)', cornea: 'rgba(160, 215, 245, 0.45)', corneaLine: '#0284c7',
+        iris: '#3f78a6', irisLine: '#1d4e75', ciliary: '#b98068', ciliaryLine: '#6a4030',
+        nerve: '#f4eccc', nerveLine: '#9a8c55', text: '#0f172a', muted: '#475569'
+      };
+
+      const fillStroke = (path, fill, line, lw, alpha = 1) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fill;
+        ctx.fill(path);
+        ctx.strokeStyle = line;
+        ctx.lineWidth = lw;
+        ctx.stroke(path);
+        ctx.restore();
+      };
+      const mirror = (pts) => pts.map(([x, y]) => [x, -y]);
+
+      // ---- Ejes (óptico y visual) ----
+      const fovea = globePt((Rch + Rre) / 2, 180 + g.foveaDeg);
+      const nodalX = -7.1;                                   // punto nodal aprox. (7.1 mm tras el vértice)
       if (state.showAxes) {
         ctx.save();
         ctx.setLineDash([6, 6]);
         ctx.lineWidth = 1.25;
-        // Optical axis
-        ctx.strokeStyle = isDark ? 'rgba(34, 211, 238, 0.35)' : 'rgba(2, 132, 199, 0.35)';
+        ctx.strokeStyle = isDark ? 'rgba(34, 211, 238, 0.40)' : 'rgba(2, 132, 199, 0.45)';
         ctx.beginPath();
-        ctx.moveTo(cx - R * 1.38, cy);
-        ctx.lineTo(cx + R * 1.42, cy);
-        ctx.stroke();
-
-        // Visual axis (slightly angled toward fovea above horizontal pole)
-        const foveaY = cy - R * 0.14;
-        ctx.strokeStyle = isDark ? 'rgba(245, 158, 11, 0.45)' : 'rgba(217, 119, 6, 0.45)';
+        let [x0, y0] = P(-27.5, 0); let [x1, y1] = P(3.2, 0);
+        ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.strokeStyle = isDark ? 'rgba(245, 158, 11, 0.55)' : 'rgba(217, 119, 6, 0.6)';
+        const slope = (0 - fovea[1]) / (nodalX - fovea[0]);
         ctx.beginPath();
-        ctx.moveTo(cx - R * 0.92, foveaY);
-        ctx.lineTo(cx + R * 1.35, cy + R * 0.06);
-        ctx.stroke();
+        [x0, y0] = P(fovea[0], fovea[1]); [x1, y1] = P(3.2, slope * (3.2 - nodalX));
+        ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
         ctx.restore();
       }
 
-      // 1. OPTIC NERVE (posterior left, slightly inferior to fovea)
-      const nerveY = cy + R * 0.24;
-      const nervePath = new Path2D();
-      nervePath.moveTo(cx - R * 0.94, nerveY - R * 0.14);
-      nervePath.lineTo(cx - R * 1.42, nerveY - R * 0.18);
-      nervePath.lineTo(cx - R * 1.42, nerveY + R * 0.18);
-      nervePath.lineTo(cx - R * 0.94, nerveY + R * 0.14);
-      nervePath.closePath();
-
-      const nerveGrad = ctx.createLinearGradient(cx - R * 1.42, nerveY, cx - R * 0.94, nerveY);
-      nerveGrad.addColorStop(0, isDark ? '#94a3b8' : '#cbd5e1');
-      nerveGrad.addColorStop(1, isDark ? '#e2e8f0' : '#f8fafc');
-      ctx.fillStyle = nerveGrad;
-      ctx.fill(nervePath);
-      ctx.strokeStyle = isDark ? '#475569' : '#64748b';
-      ctx.lineWidth = 1.6;
-      ctx.stroke(nervePath);
-
-      // Nerve fiber striations
+      // ---- 1. Nervio óptico (sale por la papila, 15° nasal) ----
+      const discDir = [Math.cos(rad(180 - g.discDeg)), Math.sin(rad(180 - g.discDeg))];
+      const discNormal = [-discDir[1], discDir[0]];
+      const nerveAt = (r, hw) => [
+        [g.xc + discDir[0] * r + discNormal[0] * hw, discDir[1] * r + discNormal[1] * hw],
+        [g.xc + discDir[0] * r - discNormal[0] * hw, discDir[1] * r - discNormal[1] * hw]
+      ];
+      const nerveSteps = [[Rch + 0.2, 0.85], [g.Rg - 0.3, 0.85], [g.Rg + 0.9, 1.5], [g.Rg + 2.4, 1.85], [g.Rg + 5.2, 2.0]];
+      const nerveLeft = nerveSteps.map(([r, hw]) => nerveAt(r, hw)[0]);
+      const nerveRight = nerveSteps.map(([r, hw]) => nerveAt(r, hw)[1]).reverse();
+      const nervePath = polyPath(nerveLeft.concat(nerveRight));
+      fillStroke(nervePath, C.nerve, C.nerveLine, 1.6);
       ctx.save();
-      ctx.strokeStyle = isDark ? 'rgba(15, 23, 42, 0.35)' : 'rgba(51, 65, 85, 0.25)';
+      ctx.strokeStyle = isDark ? 'rgba(80, 70, 30, 0.35)' : 'rgba(120, 105, 50, 0.35)';
       ctx.lineWidth = 1;
       for (let i = -2; i <= 2; i++) {
-        ctx.beginPath();
-        ctx.moveTo(cx - R * 1.38, nerveY + i * R * 0.045);
-        ctx.lineTo(cx - R * 0.96, nerveY + i * R * 0.035);
-        ctx.stroke();
+        const a = nerveAt(g.Rg + 0.9, i * 0.22)[0]; const b = nerveAt(g.Rg + 5.1, i * 0.34)[0];
+        const [ax, ay] = P(a[0], a[1]); const [bx, by] = P(b[0], b[1]);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
       }
       ctx.restore();
-      registerHitPath('opticNerve', nervePath);
 
-      // Helper for posterior globe arc (from upper corneal limbus ~ -62 deg to lower corneal limbus ~ +62 deg)
-      const limbusAngle = 1.06; // radians
+      // ---- 2. Vítreo (interior del globo detrás del cristalino) ----
+      const lensYs = (n) => sampleY(-g.lensHalfDiameter, g.lensHalfDiameter, n, (y) => lensPostSurfaceX(g, y));
+      const tipX = -4.97, tipY = 5.35;
+      const vitreousPts = arcPts(Rre, rad(ora), rad(360 - ora))
+        .concat([[tipX, -tipY], [g.xe2, -g.lensHalfDiameter]])
+        .concat(lensYs(24))
+        .concat([[g.xe2, g.lensHalfDiameter], [tipX, tipY]]);
+      const vitreousPath = polyPath(vitreousPts);
+      fillStroke(vitreousPath, C.vitreous, 'rgba(0,0,0,0)', 0);
+      registerHitPath('vitreous', vitreousPath);
 
-      // 2. SCLERA (Outer fibrous coat — peels/fades with dissection)
-      const scleraAlpha = Math.max(0.14, 1 - dFactor * 0.82);
-      const scleraPath = new Path2D();
-      scleraPath.arc(cx, cy, R, limbusAngle, Math.PI * 2 - limbusAngle, false);
-      scleraPath.arc(cx, cy, R * 0.89, Math.PI * 2 - limbusAngle, limbusAngle, true);
-      scleraPath.closePath();
+      // ---- 3. Humor acuoso (cámara anterior + posterior) ----
+      const irisRootAnt = [-3.5, 5.45], irisRootPost = [-3.87, 5.3];
+      const marginAnt = [-3.37, g.pupilHalf];
+      const marginPostX = lensAntSurfaceX(g, g.pupilHalf);
+      const corneaPostX = (y) => g.corneaPostCenterX + Math.sqrt(g.Rcp * g.Rcp - y * y);
+      const corneaAntX = (y) => g.corneaCenterX + Math.sqrt(g.Rc * g.Rc - y * y);
+      const acPts = sampleY(-5.4, 5.4, 22, corneaPostX)
+        .concat([irisRootAnt, marginAnt])
+        .concat(sampleY(g.pupilHalf, -g.pupilHalf, 8, (y) => lensAntSurfaceX(g, y)))
+        .concat([[marginAnt[0], -marginAnt[1]], [irisRootAnt[0], -irisRootAnt[1]]]);
+      const pcUpper = [irisRootPost, [marginPostX, g.pupilHalf]]
+        .concat(sampleY(g.pupilHalf, g.lensHalfDiameter, 10, (y) => lensAntSurfaceX(g, y)))
+        .concat([[tipX, tipY]]);
+      const aqueousPath = joinPaths([polyPath(acPts), polyPath(pcUpper), polyPath(mirror(pcUpper))]);
+      fillStroke(aqueousPath, C.aqueous, 'rgba(0,0,0,0)', 0);
+      registerHitPath('aqueous', aqueousPath);
 
+      // ---- 4. Cuerpo ciliar + zónula ----
+      const ciliaryUpper = [globePt(Rsi, ora), [g.xc + Math.sqrt(Rsi * Rsi - 5.75 * 5.75), 5.75],
+        [-3.5, 5.45], irisRootPost, [tipX, tipY], globePt(Rre, ora)];
+      const ciliaryPath = joinPaths([polyPath(ciliaryUpper), polyPath(mirror(ciliaryUpper))]);
+      fillStroke(ciliaryPath, C.ciliary, C.ciliaryLine, 1.2);
+      registerHitPath('ciliary', ciliaryPath);
       ctx.save();
-      ctx.globalAlpha = scleraAlpha;
-      const scleraGrad = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.35, R * 0.1, cx, cy, R);
-      scleraGrad.addColorStop(0, isDark ? '#cbd5e1' : '#f8fafc');
-      scleraGrad.addColorStop(0.75, isDark ? '#94a3b8' : '#e2e8f0');
-      scleraGrad.addColorStop(1, isDark ? '#475569' : '#cbd5e1');
-      ctx.fillStyle = scleraGrad;
-      ctx.fill(scleraPath);
-      ctx.strokeStyle = isDark ? '#e2e8f0' : '#475569';
-      ctx.lineWidth = 1.5;
-      ctx.stroke(scleraPath);
-      ctx.restore();
-      registerHitPath('sclera', scleraPath);
-
-      // 3. CHOROID (Middle vascular layer — revealed around 20-65% dissection, highlighted >65%)
-      const choroidAlpha = dFactor < 0.3 ? 0.55 + dFactor * 1.2 : Math.max(0.28, 1 - (dFactor - 0.55) * 0.9);
-      const choroidPath = new Path2D();
-      choroidPath.arc(cx, cy, R * 0.89, limbusAngle, Math.PI * 2 - limbusAngle, false);
-      choroidPath.arc(cx, cy, R * 0.82, Math.PI * 2 - limbusAngle, limbusAngle, true);
-      choroidPath.closePath();
-
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, choroidAlpha);
-      const choroidGrad = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-      choroidGrad.addColorStop(0, '#7f1d1d');
-      choroidGrad.addColorStop(0.5, '#b91c1c');
-      choroidGrad.addColorStop(1, '#450a0a');
-      ctx.fillStyle = choroidGrad;
-      ctx.fill(choroidPath);
-      ctx.strokeStyle = '#ef4444';
-      ctx.lineWidth = 1.1;
-      ctx.stroke(choroidPath);
-      ctx.restore();
-      registerHitPath('choroid', choroidPath);
-
-      // 4. RETINA (Inner neurosensory layer)
-      const retinaPath = new Path2D();
-      retinaPath.arc(cx, cy, R * 0.82, limbusAngle + 0.03, Math.PI * 2 - limbusAngle - 0.03, false);
-      retinaPath.arc(cx, cy, R * 0.765, Math.PI * 2 - limbusAngle - 0.03, limbusAngle + 0.03, true);
-      retinaPath.closePath();
-
-      const retinaGrad = ctx.createRadialGradient(cx, cy, R * 0.5, cx, cy, R * 0.85);
-      retinaGrad.addColorStop(0, '#f59e0b');
-      retinaGrad.addColorStop(0.65, '#f97316');
-      retinaGrad.addColorStop(1, '#ea580c');
-      ctx.fillStyle = retinaGrad;
-      ctx.fill(retinaPath);
-      ctx.strokeStyle = '#fde68a';
-      ctx.lineWidth = 1.2;
-      ctx.stroke(retinaPath);
-      registerHitPath('retina', retinaPath);
-
-      // 5. FOVEA & MACULA (Posterior pole target)
-      const foveaAngle = Math.PI - 0.14;
-      const fx = cx + Math.cos(foveaAngle) * (R * 0.792);
-      const fy = cy + Math.sin(foveaAngle) * (R * 0.792);
-      const foveaPath = new Path2D();
-      foveaPath.ellipse(fx, fy, R * 0.045, R * 0.095, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#fde047';
-      ctx.fill(foveaPath);
-      ctx.strokeStyle = '#ca8a04';
-      ctx.lineWidth = 1.6;
-      ctx.stroke(foveaPath);
-      registerHitPath('fovea', foveaPath);
-
-      // 6. VITREOUS HUMOR (Interior gel cavity)
-      const vitPath = new Path2D();
-      vitPath.arc(cx, cy, R * 0.765, limbusAngle + 0.04, Math.PI * 2 - limbusAngle - 0.04, false);
-      vitPath.closePath();
-
-      const vitGrad = ctx.createRadialGradient(cx - R * 0.15, cy - R * 0.2, R * 0.08, cx, cy, R * 0.78);
-      if (isDark) {
-        vitGrad.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
-        vitGrad.addColorStop(0.7, 'rgba(14, 116, 144, 0.09)');
-        vitGrad.addColorStop(1, 'rgba(8, 47, 73, 0.22)');
-      } else {
-        vitGrad.addColorStop(0, 'rgba(186, 230, 253, 0.55)');
-        vitGrad.addColorStop(0.75, 'rgba(125, 211, 252, 0.34)');
-        vitGrad.addColorStop(1, 'rgba(56, 189, 248, 0.22)');
+      ctx.strokeStyle = isDark ? 'rgba(226, 232, 240, 0.55)' : 'rgba(71, 85, 105, 0.6)';
+      ctx.lineWidth = 0.8;
+      for (const sgn of [1, -1]) {
+        for (const [ex, ey] of [[g.xe1 + 0.15, g.lensHalfDiameter], [(g.xe1 + g.xe2) / 2, g.lensHalfDiameter + 0.05], [g.xe2 - 0.1, g.lensHalfDiameter]]) {
+          const [ax, ay] = P(tipX, sgn * tipY); const [bx, by] = P(ex, sgn * ey);
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        }
       }
-      ctx.fillStyle = vitGrad;
-      ctx.fill(vitPath);
-      registerHitPath('vitreous', vitPath);
+      ctx.restore();
 
-      // 7. CRYSTALLINE LENS (Biconvex lens behind iris)
-      const lensX = cx + R * 0.56;
-      const lensRadiusY = R * 0.34;
-      const lensThicknessX = R * (0.13 + dFactor * 0.03);
-      const lensPath = new Path2D();
-      lensPath.moveTo(lensX, cy - lensRadiusY);
-      lensPath.quadraticCurveTo(lensX + lensThicknessX, cy, lensX, cy + lensRadiusY);
-      lensPath.quadraticCurveTo(lensX - lensThicknessX, cy, lensX, cy - lensRadiusY);
-      lensPath.closePath();
-
-      const lensGrad = ctx.createLinearGradient(lensX - lensThicknessX, cy - lensRadiusY, lensX + lensThicknessX, cy + lensRadiusY);
-      lensGrad.addColorStop(0, isDark ? 'rgba(186, 230, 253, 0.68)' : 'rgba(224, 242, 254, 0.90)');
-      lensGrad.addColorStop(0.5, isDark ? 'rgba(103, 232, 249, 0.38)' : 'rgba(125, 211, 252, 0.55)');
-      lensGrad.addColorStop(1, isDark ? 'rgba(34, 211, 238, 0.62)' : 'rgba(56, 189, 248, 0.85)');
-      ctx.fillStyle = lensGrad;
-      ctx.fill(lensPath);
-      ctx.strokeStyle = isDark ? '#67e8f9' : '#0284c7';
-      ctx.lineWidth = 1.8;
-      ctx.stroke(lensPath);
+      // ---- 5. Cristalino ----
+      const lensPts = sampleY(-g.lensHalfDiameter, g.lensHalfDiameter, 28, (y) => lensAntSurfaceX(g, y))
+        .concat(sampleY(g.lensHalfDiameter, -g.lensHalfDiameter, 28, (y) => lensPostSurfaceX(g, y)));
+      const lensPath = polyPath(lensPts);
+      const [lgx0, lgy0] = P(g.xe1, 0);
+      const lensGrad = ctx.createRadialGradient(lgx0, lgy0, 1, lgx0, lgy0, g.lensHalfDiameter * u);
+      lensGrad.addColorStop(0, isDark ? 'rgba(253, 230, 160, 0.78)' : 'rgba(253, 230, 160, 0.95)');
+      lensGrad.addColorStop(1, isDark ? 'rgba(160, 215, 240, 0.55)' : 'rgba(150, 205, 235, 0.85)');
+      fillStroke(lensPath, lensGrad, isDark ? '#a9c7d8' : '#5b86a0', 1.4);
+      const nucleusPts = lensPts.map(([x, y]) => [g.xe1 - 0.7 + (x - (g.xe1 - 0.7)) * 0.55, y * 0.55]);
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = isDark ? '#fde68a' : '#b7791f';
+      ctx.lineWidth = 0.9;
+      ctx.stroke(polyPath(nucleusPts));
+      ctx.restore();
       registerHitPath('lens', lensPath);
 
-      // 8. IRIS & PUPIL APERTURE (Superior & inferior iris leaflets)
-      const irisX = cx + R * 0.75;
-      const pupilGap = R * (0.14 + (1 - dFactor) * 0.04);
+      // ---- 6. Iris ----
+      const irisUpper = [irisRootAnt, marginAnt, [marginPostX, g.pupilHalf], irisRootPost];
+      const irisPath = joinPaths([polyPath(irisUpper), polyPath(mirror(irisUpper))]);
+      fillStroke(irisPath, C.iris, C.irisLine, 1.2);
+      registerHitPath('iris', irisPath);
 
-      const upperIris = new Path2D();
-      upperIris.roundRect(irisX - R * 0.04, cy - R * 0.56, R * 0.08, R * 0.56 - pupilGap, 4);
+      // ---- 7. Retina, coroides y esclerótica (capas que se «disecan») ----
+      const retinaPath = polyPath(ringPts(Rch, Rre, rad(ora), rad(360 - ora)));
+      fillStroke(retinaPath, C.retina, C.retinaLine, 1.0);
+      registerHitPath('retina', retinaPath);
 
-      const lowerIris = new Path2D();
-      lowerIris.roundRect(irisX - R * 0.04, cy + pupilGap, R * 0.08, R * 0.56 - pupilGap, 4);
+      const macula = polyPath(ringPts(Rch, Rre, rad(180 + g.foveaDeg - 16), rad(180 + g.foveaDeg + 16)));
+      fillStroke(macula, isDark ? 'rgba(250, 204, 21, 0.85)' : 'rgba(234, 179, 8, 0.85)', 'rgba(0,0,0,0)', 0);
+      const discPath = polyPath(ringPts(Rch + 0.05, Rre - 0.1, rad(180 - g.discDeg - 5), rad(180 - g.discDeg + 5)));
+      fillStroke(discPath, isDark ? '#fff7d6' : '#fffbe6', C.nerveLine, 0.8);
+      const pit = globePt(Rre + 0.12, 180 + g.foveaDeg);
+      const [pitx, pity] = P(pit[0], pit[1]);
+      ctx.save();
+      ctx.fillStyle = isDark ? '#a16207' : '#854d0e';
+      ctx.beginPath(); ctx.arc(pitx, pity, Math.max(2.2, 0.28 * u), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      const foveaPath = polyPath(ringPts(Rch, Rre, rad(180 + g.foveaDeg - 16), rad(180 + g.foveaDeg + 16)));
 
-      const irisCombined = new Path2D();
-      irisCombined.addPath(upperIris);
-      irisCombined.addPath(lowerIris);
+      const choroidAlpha = 1 - 0.78 * Math.min(1, Math.max(0, (d - 0.3) / 0.4));
+      const choroidPath = polyPath(ringPts(Rsi, Rch, rad(ora), rad(360 - ora)));
+      fillStroke(choroidPath, C.choroid, C.choroidLine, 1.0, choroidAlpha);
+      registerHitPath('choroid', choroidPath);
 
-      const irisGrad = ctx.createLinearGradient(irisX, cy - R * 0.56, irisX, cy + R * 0.56);
-      irisGrad.addColorStop(0, '#0284c7');
-      irisGrad.addColorStop(0.5, '#0d9488');
-      irisGrad.addColorStop(1, '#0369a1');
-      ctx.fillStyle = irisGrad;
-      ctx.fill(irisCombined);
-      ctx.strokeStyle = '#7dd3fc';
-      ctx.lineWidth = 1.2;
-      ctx.stroke(irisCombined);
-      registerHitPath('iris', irisCombined);
+      const scleraAlpha = 1 - 0.85 * Math.min(1, d / 0.55);
+      const scleraPath = polyPath(ringPts(g.Rg, Rsi, rad(limbusDeg), rad(360 - limbusDeg)));
+      fillStroke(scleraPath, C.sclera, C.scleraLine, 1.4, scleraAlpha);
+      registerHitPath('sclera', scleraPath);
 
-      // 9. CORNEA (Anterior transparent dome)
-      const topLimbusX = cx + Math.cos(-limbusAngle) * R;
-      const topLimbusY = cy + Math.sin(-limbusAngle) * R;
-      const botLimbusX = cx + Math.cos(limbusAngle) * R;
-      const botLimbusY = cy + Math.sin(limbusAngle) * R;
-      const apexX = cx + R * 1.24;
-
-      const corneaPath = new Path2D();
-      corneaPath.moveTo(topLimbusX, topLimbusY);
-      corneaPath.quadraticCurveTo(apexX + R * 0.05, cy - R * 0.35, apexX, cy);
-      corneaPath.quadraticCurveTo(apexX + R * 0.05, cy + R * 0.35, botLimbusX, botLimbusY);
-      corneaPath.quadraticCurveTo(botLimbusX - R * 0.04, cy + R * 0.25, cx + Math.cos(limbusAngle) * (R * 0.92), cy + Math.sin(limbusAngle) * (R * 0.92));
-      corneaPath.quadraticCurveTo(apexX - R * 0.02, cy, cx + Math.cos(-limbusAngle) * (R * 0.92), cy + Math.sin(-limbusAngle) * (R * 0.92));
-      corneaPath.closePath();
-
-      const corneaGrad = ctx.createLinearGradient(topLimbusX, topLimbusY, apexX, botLimbusY);
-      corneaGrad.addColorStop(0, isDark ? 'rgba(125, 211, 252, 0.42)' : 'rgba(186, 230, 253, 0.72)');
-      corneaGrad.addColorStop(0.5, isDark ? 'rgba(224, 242, 254, 0.20)' : 'rgba(240, 249, 255, 0.45)');
-      corneaGrad.addColorStop(1, isDark ? 'rgba(56, 189, 248, 0.38)' : 'rgba(125, 211, 252, 0.68)');
-      ctx.fillStyle = corneaGrad;
-      ctx.fill(corneaPath);
-      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
-      ctx.lineWidth = 1.8;
-      ctx.stroke(corneaPath);
+      // ---- 8. Córnea ----
+      const corneaPts = sampleY(-g.a, g.a, 40, corneaAntX)
+        .concat(sampleY(5.6, -5.6, 36, corneaPostX));
+      const corneaPath = polyPath(corneaPts);
+      fillStroke(corneaPath, C.cornea, C.corneaLine, 1.6);
+      ctx.save();                                            // brillo especular
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      sampleY(2.2, 4.4, 8, (y) => corneaAntX(y) - 0.12).forEach(([x, y], i) => {
+        const [px, py] = P(x, y); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.restore();
       registerHitPath('cornea', corneaPath);
+      registerHitPath('opticNerve', nervePath);
+      registerHitPath('fovea', foveaPath);
 
-      // Highlight selected and hovered structure
+      // ---- Resaltado de la estructura seleccionada / bajo el cursor ----
       for (const reg of anatomyRegions) {
         const isSelected = reg.id === state.selectedStructure;
         const isHovered = reg.id === state.hoveredStructure;
         if (isSelected || isHovered) {
           ctx.save();
           ctx.strokeStyle = isSelected ? '#22d3ee' : '#f59e0b';
-          ctx.lineWidth = isSelected ? 3.2 : 2.2;
-          ctx.shadowColor = isSelected ? 'rgba(34, 211, 238, 0.75)' : 'rgba(245, 158, 11, 0.65)';
-          ctx.shadowBlur = 12;
+          ctx.lineWidth = isSelected ? 3 : 2;
+          ctx.shadowColor = isSelected ? 'rgba(34, 211, 238, 0.7)' : 'rgba(245, 158, 11, 0.6)';
+          ctx.shadowBlur = 10;
           ctx.stroke(reg.path2d);
           ctx.restore();
         }
       }
 
-      // Optional callout labels
-      if (state.showLabels) {
-        const callouts = [
-          { id: 'cornea', px: apexX - R * 0.03, py: cy + (topLimbusY - cy) * 0.38, lx: w * 0.82, ly: h * 0.18 },
-          { id: 'iris', px: irisX, py: cy - R * 0.34, lx: w * 0.82, ly: h * 0.33 },
-          { id: 'lens', px: lensX, py: cy - lensRadiusY * 0.75, lx: w * 0.82, ly: h * 0.48 },
-          { id: 'vitreous', px: cx + R * 0.12, py: cy + R * 0.22, lx: w * 0.82, ly: h * 0.76 },
-          { id: 'sclera', px: cx - R * 0.52, py: cy - R * 0.84, lx: w * 0.16, ly: h * 0.16 },
-          { id: 'choroid', px: cx - R * 0.62, py: cy - R * 0.56, lx: w * 0.16, ly: h * 0.30 },
-          { id: 'retina', px: cx - R * 0.72, py: cy - R * 0.32, lx: w * 0.16, ly: h * 0.44 },
-          { id: 'fovea', px: fx, py: fy, lx: w * 0.15, ly: h * 0.62 },
-          { id: 'opticNerve', px: cx - R * 1.18, py: nerveY, lx: w * 0.15, ly: h * 0.82 }
+      // ---- Rótulos de apoyo: orientación, escala y ejes ----
+      ctx.save();
+      ctx.font = '600 11px system-ui, sans-serif';
+      ctx.fillStyle = C.muted;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      const [nx, ny] = P(g.xc, g.Rg + 1.0);
+      ctx.fillText('↑ ' + T.lblNasal, nx, Math.max(12, ny - 2));
+      const [tx, ty] = P(g.xc, -(g.Rg + 1.0));
+      ctx.fillText('↓ ' + T.lblTemporal, tx, Math.min(h - 12, ty + 2));
+      ctx.textAlign = 'left';
+      if (!compact) ctx.fillText(T.anatSectionNote, 12, 16);
+      const barY = h - 16;
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(12, barY); ctx.lineTo(12 + 5 * u, barY); ctx.stroke();
+      ctx.fillText('5 mm', 18 + 5 * u, barY);
+      if (state.showAxes && !compact) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = isDark ? 'rgba(34, 211, 238, 0.85)' : '#0369a1';
+        ctx.fillText(T.lblAxisOptical, w - 10, h - 34);
+        ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.9)' : '#b45309';
+        ctx.fillText(T.lblAxisVisual, w - 10, h - 18);
+      }
+      ctx.restore();
+
+      // ---- Rótulos con líneas de llamada (columna izquierda/derecha, sin cruces) ----
+      if (state.showLabels && !compact) {
+        const left = [
+          { id: 'sclera', at: globePt(g.Rg - g.scleraT / 2, 113) },
+          { id: 'choroid', at: globePt(Rsi - g.choroidT / 2, 123) },
+          { id: 'retina', at: globePt(Rch - g.retinaT / 2, 133) },
+          { id: 'opticNerve', at: [g.xc + discDir[0] * (g.Rg + 3.2), discDir[1] * (g.Rg + 3.2)] },
+          { id: 'fovea', at: globePt(Rch - g.retinaT / 2, 180 + g.foveaDeg) }
         ];
+        const right = [
+          { id: 'cornea', at: [corneaAntX(3.6) - 0.1, 3.6] },
+          { id: 'iris', at: [-3.45, 3.4] },
+          { id: 'aqueous', at: [-1.9, 0.6] },
+          { id: 'lens', at: [-5.6, -1.0] },
+          { id: 'vitreous', at: [-6.8, -6.0] },
+          { id: 'ciliary', at: [-4.7, -6.5] }
+        ];
+        const place = (list, side) => {
+          // Cada rótulo se acerca a la altura de su ancla; se separan ≥ 26 px y se ordenan por altura (líneas casi horizontales, sin cruces)
+          list.forEach((c) => { c.py = P(c.at[0], c.at[1])[1]; });
+          list.sort((a, b) => a.py - b.py);
+          let prev = 8;
+          list.forEach((c) => { c.ly = Math.max(c.py, prev + 26); prev = c.ly; });
+          const over = list[list.length - 1].ly - (h - 40);
+          if (over > 0) {
+            let next = Infinity;
+            for (let i = list.length - 1; i >= 0; i--) { list[i].ly = Math.min(list[i].ly - (i === list.length - 1 ? over : 0), next - 26); next = list[i].ly; }
+          }
+          list.forEach((c) => {
+            c.lx = side === 'right' ? w - labelZone + 10 : labelZone - 10;
+            c.side = side;
+          });
+        };
+        place(left, 'left');
+        place(right, 'right');
 
-        ctx.font = '600 11px Inter, sans-serif';
+        ctx.font = '600 11px system-ui, sans-serif';
         ctx.textBaseline = 'middle';
-
-        for (const c of callouts) {
+        for (const c of left.concat(right)) {
           const active = c.id === state.selectedStructure;
           const labelText = ANATOMY_DATA[c.id].name[state.lang].split('(')[0].trim();
-          const onRight = c.lx > w * 0.5;
+          const onRight = c.side === 'right';
+          const [px, py] = P(c.at[0], c.at[1]);
 
           ctx.save();
-          ctx.strokeStyle = active ? '#22d3ee' : (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(71,85,105,0.45)');
+          ctx.strokeStyle = active ? '#22d3ee' : (isDark ? 'rgba(148,163,184,0.55)' : 'rgba(71,85,105,0.55)');
           ctx.lineWidth = active ? 1.8 : 1.1;
           ctx.beginPath();
-          ctx.moveTo(c.px, c.py);
-          ctx.lineTo(c.lx + (onRight ? -6 : 6), c.ly);
+          ctx.moveTo(px, py);
+          ctx.lineTo(c.lx + (onRight ? -2 : 2), c.ly);
           ctx.stroke();
 
           ctx.fillStyle = active ? '#22d3ee' : (isDark ? '#f59e0b' : '#0284c7');
           ctx.beginPath();
-          ctx.arc(c.px, c.py, active ? 4 : 2.8, 0, Math.PI * 2);
+          ctx.arc(px, py, active ? 4 : 2.8, 0, Math.PI * 2);
           ctx.fill();
 
           const tw = ctx.measureText(labelText).width;
           const boxW = tw + 14;
           const boxH = 22;
-          const bx = onRight ? Math.min(w - boxW - 8, c.lx) : Math.max(8, c.lx - boxW);
+          const bx = onRight ? Math.min(w - boxW - 4, c.lx) : Math.max(4, c.lx - boxW);
           const by = c.ly - boxH / 2;
 
-          ctx.fillStyle = isDark ? 'rgba(12, 21, 38, 0.88)' : 'rgba(255, 255, 255, 0.92)';
-          ctx.strokeStyle = active ? '#22d3ee' : (isDark ? 'rgba(148,163,184,0.28)' : 'rgba(100,116,139,0.28)');
+          ctx.fillStyle = isDark ? 'rgba(12, 21, 38, 0.92)' : 'rgba(255, 255, 255, 0.94)';
+          ctx.strokeStyle = active ? '#22d3ee' : (isDark ? 'rgba(148,163,184,0.28)' : 'rgba(100,116,139,0.35)');
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(bx, by, boxW, boxH, 6);
+          if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 6); else ctx.rect(bx, by, boxW, boxH);
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = active ? '#22d3ee' : (isDark ? '#e2e8f0' : '#0f172a');
+          ctx.fillStyle = active ? '#22d3ee' : C.text;
           ctx.textAlign = 'left';
           ctx.fillText(labelText, bx + 7, c.ly + 0.5);
           ctx.restore();
@@ -2550,14 +2700,14 @@
       ctx.stroke();
 
       ctx.fillStyle = '#0f172a';
-      ctx.font = '700 38px Inter, sans-serif';
+      ctx.font = '700 38px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('E', bx + bw * 0.5, by + 56);
 
-      ctx.font = '700 26px Inter, sans-serif';
+      ctx.font = '700 26px system-ui, sans-serif';
       ctx.fillText('F  P  O', bx + bw * 0.5, by + 94);
 
-      ctx.font = '700 18px Inter, sans-serif';
+      ctx.font = '700 18px system-ui, sans-serif';
       ctx.fillText('T  O  Z  L  P', bx + bw * 0.5, by + 128);
 
       // Chromatic test patches inside board
@@ -2806,7 +2956,7 @@
         ctx.stroke();
 
         ctx.fillStyle = '#22d3ee';
-        ctx.font = '700 11px JetBrains Mono, monospace';
+        ctx.font = '700 11px ui-monospace, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('⇄', splitX, h * 0.5 + 0.5);
