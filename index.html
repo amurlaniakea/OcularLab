@@ -2106,23 +2106,38 @@
     /* ========================================================================
        5. STATION 2: OPTICAL & REFRACTION RAY-TRACING SIMULATOR
        ======================================================================== */
+    /* Modelo de ojo reducido (aproximación de lente delgada, solo con fines didácticos).
+       - Potencia necesaria para enfocar en la retina: P_req = n' / d, con n' = 1.336 (humor vítreo)
+         y d = distancia del segundo plano principal a la retina (en metros).
+       - d = longitud axial - OFFSET. OFFSET se calibra para que el ojo de referencia
+         (24.0 mm, córnea 40 D + cristalino 19 D = 59 D) sea exactamente emétrope:
+         1336 / 59 = 22.64 mm  ->  OFFSET = 24.0 - 22.64 = 1.36 mm
+         (valor real de la distancia vértice corneal-segundo plano principal: ~1.6 mm).
+       - Error refractivo (convención clínica): miopía < 0, hipermetropía > 0.
+       - Límites: se ignoran la distancia al vértice de la lente correctora, la acomodación y el
+         astigmatismo; no sustituye a una refracción clínica. */
+    const OPTICS_MODEL = Object.freeze({
+      vitreousIndex: 1.336,
+      corneaPowerD: 40.0,
+      principalPlaneOffsetMm: 24.0 - 1336 / 59.0
+    });
+
     function computeOpticsMetrics() {
-      // Reference emmetropic eye: axial length = 24.0 mm, lens power = 19.0 D, corrective = 0.0 D
-      // Total power ~ corneal (~40 D) + lens (19.0 D) + corrective (D)
-      const corneaPower = 40.0;
-      const totalPower = Math.max(25.0, corneaPower + state.lensPower + state.correctiveD);
+      const { vitreousIndex, corneaPowerD, principalPlaneOffsetMm } = OPTICS_MODEL;
+      const totalPower = Math.max(25.0, corneaPowerD + state.lensPower + state.correctiveD);
 
-      // Focal length in meters: f_m = 1 / totalPower -> in mm (scaled for clear educational visualization):
-      // At totalPower = 59.0 D, base focal distance from optical center ~ 24.0 mm when axial = 24.0 mm
-      const referencePower = 59.0;
-      const baseFocalMm = 24.0 * (referencePower / totalPower);
+      // Distancia del segundo plano principal a la retina (mm)
+      const retinaDistanceMm = Math.max(16.0, state.axialLength) - principalPlaneOffsetMm;
 
-      // Difference in mm between focal plane and retinal plane (positive = behind retina, negative = in front of retina)
-      const deltaMm = baseFocalMm - state.axialLength;
+      // Distancia focal imagen del sistema (mm): f' = n' / P
+      const baseFocalMm = (vitreousIndex * 1000) / totalPower;
 
-      // Approximate refractive error in diopters relative to retina plane
-      const retinaPowerNeeded = 1000 / Math.max(16.0, state.axialLength) - corneaPower - state.lensPower;
-      const residualErrorD = retinaPowerNeeded - state.correctiveD;
+      // Foco respecto a la retina (mm): positivo = tras la retina, negativo = delante
+      const deltaMm = baseFocalMm - retinaDistanceMm;
+
+      // Error refractivo residual (D): potencia requerida - potencia presente (incluye la lente correctora)
+      const requiredPower = (vitreousIndex * 1000) / retinaDistanceMm;
+      const residualErrorD = requiredPower - (corneaPowerD + state.lensPower + state.correctiveD);
 
       return {
         totalPower,

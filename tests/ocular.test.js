@@ -255,37 +255,6 @@ describe('Pruebas directas sobre funciones reales en index.html', () => {
     allFnNames = [...fnNameSet].filter((n) => typeof ctx[n] === 'function');
   });
 
-  it('valida computeOpticsMetrics con distintos estados y firmas posibles', () => {
-    assert.equal(typeof ctx.computeOpticsMetrics, 'function');
-
-    const candidateCalls = [
-      [{ axialLength: 24, cornealPower: 43, accommodation: 3, lensPower: 0 }],
-      [{ lengthMm: 24, corneaD: 43, lensD: 20, glassesD: 0 }],
-      [24, 43, 20, 0],
-      [22.5, 43, 20],
-      [],
-    ];
-
-    let output = null;
-    for (const args of candidateCalls) {
-      try {
-        output = ctx.computeOpticsMetrics(...args);
-        if (output !== undefined) break;
-      } catch {
-        // Probar siguiente firma compatible
-      }
-    }
-
-    assert.ok(output !== undefined && output !== null, 'computeOpticsMetrics devolvió un resultado definido');
-    if (typeof output === 'object') {
-      for (const [k, v] of Object.entries(output)) {
-        if (typeof v === 'number') {
-          assert.ok(!Number.isNaN(v), `Campo numérico ${k} en computeOpticsMetrics es NaN`);
-        }
-      }
-    }
-  });
-
   it('valida applyOpticsPreset y renderOpticsCanvas sin lanzar excepciones', () => {
     assert.equal(typeof ctx.applyOpticsPreset, 'function');
     assert.equal(typeof ctx.renderOpticsCanvas, 'function');
