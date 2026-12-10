@@ -48,16 +48,24 @@ describe('Óptica: modelo de ojo reducido (computeOpticsMetrics)', () => {
     }
   });
 
-  it('una lente correctora del signo y potencia adecuados anula el error (±0.13 D)', () => {
+  it('una lente correctora anula el error si se tiene en cuenta la distancia al vértice (±0.13 D)', () => {
+    const d = 0.012; // 12 mm entre la lente y el plano principal del ojo
     for (const [L, lp] of [[26.2, 19.5], [21.8, 18.0], [25.0, 19.0], [22.5, 19.0]]) {
       const uncorrected = metricsFor(L, lp, 0).residualErrorD;
-      const corrective = Math.max(-8, Math.min(8, Math.round(uncorrected * 4) / 4));
-      const residual = metricsFor(L, lp, corrective).residualErrorD;
-      // el control admite ±8 D; si el caso cae fuera, no se exige anularlo
-      if (Math.abs(uncorrected) <= 8) {
+      // potencia efectiva necesaria Fe = error; potencia de la lente F = Fe / (1 + d·Fe)
+      const corrective = Math.round((uncorrected / (1 + d * uncorrected)) * 4) / 4;
+      if (Math.abs(corrective) <= 8) {
+        const residual = metricsFor(L, lp, corrective).residualErrorD;
         assert.ok(Math.abs(residual) <= 0.13, `L=${L}: sin corregir ${uncorrected.toFixed(2)}, con ${corrective} D => ${residual.toFixed(2)}`);
       }
     }
+  });
+
+  it('efecto de la distancia al vértice: una lente de -8 D actúa como ≈ -7.3 D en el ojo', () => {
+    const base = metricsFor(24, 19, 0).residualErrorD;
+    const withLens = metricsFor(24, 19, -8).residualErrorD;
+    const effective = base - withLens;               // potencia efectiva (D) = base - residual
+    assert.ok(effective < 0 && effective > -7.7 && effective < -7.1, `efectiva ${effective.toFixed(2)} D`);
   });
 
   it('lente negativa en miopía reduce |error|; lente positiva en hipermetropía también', () => {
@@ -131,5 +139,79 @@ describe('Patologías: transformRgbForPathology', () => {
       assert.ok(range < prev, `sev=${sev}`);
       prev = range;
     }
+  });
+});
+
+describe('Óptica v2: cerca, acomodación, presbicia y astigmatismo', () => {
+  let app;
+  before(() => { app = loadApp(); });
+  const setup = (over) => {
+    Object.assign(app.getState(), { axialLength: 24, lensPower: 19, correctiveD: 0, cylinderD: 0, cylCorrD: 0, demandD: 0, age: 25, accommodate: false }, over);
+    return app.call('computeOpticsMetrics');
+  };
+
+  it('amplitud de acomodación (Hofstetter, media 18.5 − 0.30·edad) y nunca negativa', () => {
+    assert.equal(app.call('accommodationAmplitudeD', 25), 11);
+    assert.ok(Math.abs(app.call('accommodationAmplitudeD', 55) - 2.0) < 1e-9);
+    assert.equal(app.call('accommodationAmplitudeD', 70), 0);
+  });
+
+  it('objeto cercano sin acomodar: ojo emétrope queda hipermétrope funcional (+demanda)', () => {
+    const m = setup({ demandD: 2.5 });
+    assert.ok(Math.abs(m.residualErrorD - 2.5) < 0.1, `error ${m.residualErrorD}`);
+    assert.ok(m.deltaMm > 0);
+  });
+
+  it('un ojo joven acomoda y ve nítido de cerca; la presbicia (58 años) deja desenfoque', () => {
+    const young = setup({ demandD: 2.5, age: 25, accommodate: true });
+    assert.ok(Math.abs(young.residualErrorD) < 0.05);
+    assert.ok(Math.abs(young.accommodationUsedD - 2.5) < 0.05);
+    const presbyope = setup({ demandD: 2.5, age: 58, accommodate: true });
+    assert.ok(presbyope.accommodationUsedD <= presbyope.accommodationAmplitudeD + 1e-9);
+    assert.ok(presbyope.residualErrorD > 1.0, `error ${presbyope.residualErrorD}`);
+  });
+
+  it('una adición positiva corrige la presbicia de cerca', () => {
+    const noAdd = setup({ demandD: 2.5, age: 58, accommodate: true });
+    const withAdd = setup({ demandD: 2.5, age: 58, accommodate: true, correctiveD: 1.5 });
+    assert.ok(Math.abs(withAdd.residualErrorD) < Math.abs(noAdd.residualErrorD) * 0.3, `${withAdd.residualErrorD} vs ${noAdd.residualErrorD}`);
+  });
+
+  it('la acomodación nunca supera la amplitud y no se usa si está desactivada', () => {
+    for (const age of [10, 30, 45, 60, 70]) {
+      const on = setup({ demandD: 4, age, accommodate: true });
+      assert.ok(on.accommodationUsedD <= on.accommodationAmplitudeD + 1e-9);
+      assert.equal(setup({ demandD: 4, age, accommodate: false }).accommodationUsedD, 0);
+    }
+  });
+
+  it('astigmatismo: dos meridianos con focos distintos; equivalente esférico = media; el cilindro lo anula', () => {
+    const m = setup({ cylinderD: 2.0 });
+    assert.ok(Math.abs(m.astigmatismD - 2.0) < 0.05);
+    assert.ok(Math.abs(m.residualVD) < 0.05 && Math.abs(m.residualHD + 2.0) < 0.1);
+    assert.ok(Math.abs(m.residualErrorD - (m.residualVD + m.residualHD) / 2) < 1e-9);
+    const sphereOnly = setup({ cylinderD: 2.0, correctiveD: -1.0 });
+    assert.ok(sphereOnly.astigmatismD > 1.5, 'una lente esférica no corrige el astigmatismo');
+    const corrected = setup({ cylinderD: 2.0, cylCorrD: -2.0 });
+    assert.ok(corrected.astigmatismD < 0.1 && Math.abs(corrected.residualErrorD) < 0.1);
+  });
+
+  it('el trazado de rayos coincide con las métricas: el foco de cada meridiano cae donde dice la vergencia', () => {
+    const cases = [{ axialLength: 26.2 }, { axialLength: 21.8 }, { axialLength: 24, demandD: 2.5 }, { axialLength: 24, cylinderD: 2, correctiveD: -1.5 }, { axialLength: 25, correctiveD: -3, demandD: 1 }];
+    for (const c of cases) {
+      const m = setup(c);
+      for (const [mer, V] of [['v', m.vergenceV], ['h', m.vergenceH]]) {
+        for (const hp of [-2.8, -1.4, 1.4, 2.8]) {
+          const r = app.call('traceOpticsRay', hp, mer);
+          assert.ok(Math.abs(r.focusS - (1336 / V)) < 1e-6, `${JSON.stringify(c)} ${mer}: ${r.focusS} vs ${1336 / V}`);
+        }
+      }
+    }
+  });
+
+  it('un rayo paraxial emétrope de lejos llega a la retina (s = distancia a la retina)', () => {
+    const m = setup({});
+    const r = app.call('traceOpticsRay', 2.0, 'v');
+    assert.ok(Math.abs(r.focusS - m.retinaDistanceMm) < 0.01);
   });
 });

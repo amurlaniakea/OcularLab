@@ -13,13 +13,13 @@ OcularLab es una herramienta educativa interactiva para estudiantes de medicina,
 
 ## Estaciones
 
-1. **Anatomía sagital interactiva** — corte del globo ocular con capas disecables, selección por clic y ficha histológica, fisiológica y clínica de cada estructura.
-2. **Óptica y refracción** — ojo reducido con longitud axial, potencia del cristalino y lente correctora; error refractivo en dioptrías, posición del foco y trazado de rayos.
+1. **Anatomía ocular interactiva** — corte horizontal del globo (ojo derecho, vista superior) con proporciones reales en mm, capas disecables, selección por clic y ficha histológica, fisiológica y clínica de cada estructura (incluye humor acuoso y cuerpo ciliar).
+2. **Óptica y refracción** — ojo con longitud axial, potencia del cristalino, lente esférica y cilíndrica, distancia del objeto y edad; error refractivo en dioptrías, posición del foco, círculo de desenfoque y trazado de rayos por meridiano.
 3. **Patologías y visión del color** — comparador antes/después con severidad ajustable: protanopía, deuteranopía, tritanopía, cataratas, glaucoma y degeneración macular.
 
 ## Modelo y límites (para docentes)
 
-- **Óptica.** Ojo reducido de lente delgada: potencia necesaria `P = n′ / d`, con `n′ = 1,336` y `d` = distancia del segundo plano principal a la retina. El ojo de referencia (24,0 mm; córnea 40 D + cristalino 19 D = 59 D) es emétrope por construcción (error 0 D). Convención clínica: miopía < 0, hipermetropía > 0. Se ignoran la distancia al vértice de la lente, la acomodación y el astigmatismo real; el preset «presbicia» solo reduce la potencia del cristalino, sin objeto cercano.
+- **Óptica.** Ojo reducido en aproximación paraxial: vergencia necesaria `P = n′ / d`, con `n′ = 1,336` y `d` = distancia del segundo plano principal a la retina. El ojo de referencia (24,0 mm; córnea 40 D + cristalino 19 D = 59 D) es emétrope por construcción (error 0 D). Convención clínica: miopía < 0, hipermetropía > 0; se informa el equivalente esférico. Incluye: lente correctora a 12 mm del ojo (con efecto de la distancia al vértice), objeto a distancia finita, acomodación limitada por la edad (amplitud media de Hofstetter, 18,5 − 0,30 × edad) y astigmatismo regular con dos meridianos (intervalo de Sturm). No incluye aberraciones, difracción ni variación de la pupila.
 - **Color.** Las dicromacias usan matrices lineales aproximadas aplicadas directamente a valores sRGB (sin linealizar), por lo que son orientativas.
 - **Contenido médico.** Las fichas no citan fuentes y no han sido revisadas por un profesional sanitario; revísalas antes de usarlas como material evaluable.
 
@@ -30,7 +30,7 @@ python3 -m http.server 8000        # http://localhost:8000
 node --test tests/*.test.js        # Node 20 o 22
 ```
 
-Los tests cargan el `<script>` real de `index.html` y comprueban la física (emetropía = 0 D, signos, ≈ 2,5 D por mm de longitud axial, corrección con lente), las simulaciones de color (los grises no cambian en dicromacia, canales en [0, 255]) y la integridad del contenido (claves ES/EN/FR idénticas, cero recursos remotos).
+Los tests cargan el `<script>` real de `index.html` y comprueban la geometría anatómica (limbo 11,7 mm, continuidad córnea-esclera), la física (emetropía = 0 D, signos, ≈ 2,5 D por mm de longitud axial, corrección con lente y distancia al vértice, acomodación, presbicia, astigmatismo, coincidencia del trazado de rayos con las métricas), las simulaciones de color (los grises no cambian en dicromacia, canales en [0, 255]) y la integridad del contenido (claves ES/EN/FR idénticas, cero recursos remotos).
 
 ## Cómo citar
 
