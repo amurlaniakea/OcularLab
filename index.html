@@ -1,19 +1,27 @@
 <!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OcularLab — Laboratorio Visual del Ojo Humano</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <meta name="description" content="OcularLab: laboratorio educativo interactivo del ojo humano (anatomía, óptica y refracción, patologías visuales). Sin dependencias, ES/EN/FR." />
+  <meta name="theme-color" content="#060b14" />
+  <meta property="og:title" content="OcularLab — Laboratorio Visual del Ojo Humano" />
+  <meta property="og:description" content="Anatomía ocular, óptica y refracción y simulación de patologías visuales en el navegador. Código abierto (AGPL-3.0-or-later)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://amurlaniakea.github.io/OcularLab/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2.5 16C5.8 9.8 10.6 7 16 7C21.4 7 26.2 9.8 29.5 16C26.2 22.2 21.4 25 16 25C10.6 25 5.8 22.2 2.5 16Z' fill='none' stroke='%2322d3ee' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2314b8a6'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
        DESIGN TOKENS & CLINICAL THEME SYSTEM
        ========================================================================== */
     :root {
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
       --radius-sm: 8px;
       --radius-md: 12px;
@@ -780,11 +788,36 @@
     }
 
     .sig-country {
-      color: var(--brand-violet);
+      color: var(--accent-rose);
     }
+
+    .footer-disclaimer,
+    .footer-copy {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* Accesibilidad: foco visible y respeto a prefers-reduced-motion */
+    :focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .footer-copy a { color: inherit; }
   </style>
 </head>
 <body>
+  <noscript><p style="padding:16px;font-family:system-ui,sans-serif">OcularLab necesita JavaScript / OcularLab requires JavaScript / OcularLab nécessite JavaScript.</p></noscript>
   <div class="app-shell">
     <!-- Top Clinical Header -->
     <header class="clinical-header">
@@ -827,7 +860,7 @@
       <button class="station-tab" role="tab" id="tab-anatomy" aria-selected="true" aria-controls="panel-anatomy">
         <span class="station-num">01</span>
         <span>
-          <span class="station-tab-title" id="tab1-title">Escáner Anatómico 3D</span>
+          <span class="station-tab-title" id="tab1-title">Anatomía Sagital Interactiva</span>
           <span class="station-tab-desc" id="tab1-desc">Disección multicapa y ficha histofisiológica</span>
         </span>
       </button>
@@ -861,7 +894,7 @@
           </div>
 
           <div class="canvas-frame canvas-anatomy">
-            <canvas id="anatomy-canvas"></canvas>
+            <canvas id="anatomy-canvas" role="img" aria-labelledby="anat-canvas-title"></canvas>
           </div>
 
           <div class="control-group">
@@ -933,7 +966,7 @@
           </div>
 
           <div class="canvas-frame canvas-optics">
-            <canvas id="optics-canvas"></canvas>
+            <canvas id="optics-canvas" role="img" aria-labelledby="opt-canvas-title"></canvas>
           </div>
 
           <div class="metrics-grid">
@@ -1021,7 +1054,7 @@
           </div>
 
           <div class="canvas-frame canvas-pathology">
-            <canvas id="pathology-canvas"></canvas>
+            <canvas id="pathology-canvas" role="img" aria-labelledby="path-canvas-title"></canvas>
           </div>
 
           <div class="control-group">
@@ -1111,8 +1144,12 @@
 
     <!-- Footer -->
     <footer class="clinical-footer">
-      <div id="footer-note">OcularLab — Herramienta educativa de anatomía ocular, óptica fisiológica y simulación patológica.</div>
-      <a class="signature" href="https://dev.to/magopredator" target="_blank" rel="noopener noreferrer">
+      <div>
+        <div id="footer-note">OcularLab — Herramienta educativa de anatomía ocular, óptica fisiológica y simulación patológica.</div>
+        <div id="footer-disclaimer" class="footer-disclaimer">Herramienta educativa con modelos simplificados: no sirve para diagnosticar, tratar ni sustituir una exploración oftalmológica o optométrica.</div>
+        <div class="footer-copy">© 2026 Pedro Sordo Martínez · AGPL-3.0-or-later · <a href="https://github.com/amurlaniakea/OcularLab" target="_blank" rel="noopener">GitHub</a></div>
+      </div>
+      <a class="signature" href="https://dev.to/magopredator" target="_blank" rel="noopener me">
         <span class="sig-author">MagoPredator</span> <span class="sig-country">SPAIN</span>
       </a>
     </footer>
@@ -1128,7 +1165,7 @@
         subtitle: 'Laboratorio visual interactivo de anatomía ocular, refracción y patologías clínicas',
         themeLight: 'Claro',
         themeDark: 'Oscuro',
-        tab1Title: 'Escáner Anatómico 3D',
+        tab1Title: 'Anatomía Sagital Interactiva',
         tab1Desc: 'Disección multicapa y ficha histofisiológica',
         tab2Title: 'Simulador Óptico y Refracción',
         tab2Desc: 'Trazado de rayos, ametropías y lentes correctoras',
@@ -1163,6 +1200,7 @@
         lblPathMechanism: 'Mecanismo Fisiopatológico',
         lblPathSigns: 'Hallazgos Clínicos y Signos de Alarma',
         footerNote: 'OcularLab — Herramienta educativa de anatomía ocular, óptica fisiológica y simulación patológica.',
+        footerDisclaimer: 'Herramienta educativa con modelos simplificados: no sirve para diagnosticar, tratar ni sustituir una exploración oftalmológica o optométrica.',
         presets: {
           emmetropia: 'Emetropía',
           myopia: 'Miopía',
@@ -1185,7 +1223,7 @@
         subtitle: 'Interactive visual laboratory for ocular anatomy, refraction, and clinical pathologies',
         themeLight: 'Light',
         themeDark: 'Dark',
-        tab1Title: '3D Anatomical Scanner',
+        tab1Title: 'Interactive Sagittal Anatomy',
         tab1Desc: 'Multi-layer dissection & histophysiological card',
         tab2Title: 'Optical & Refraction Simulator',
         tab2Desc: 'Ray tracing, refractive errors & corrective lenses',
@@ -1220,6 +1258,7 @@
         lblPathMechanism: 'Pathophysiological Mechanism',
         lblPathSigns: 'Clinical Findings & Red Flags',
         footerNote: 'OcularLab — Educational tool for ocular anatomy, physiological optics, and pathology simulation.',
+        footerDisclaimer: 'Educational tool using simplified models: it must not be used to diagnose, treat, or replace an ophthalmic or optometric examination.',
         presets: {
           emmetropia: 'Emmetropia',
           myopia: 'Myopia',
@@ -1242,7 +1281,7 @@
         subtitle: 'Laboratoire visuel interactif d’anatomie oculaire, réfraction et pathologies cliniques',
         themeLight: 'Clair',
         themeDark: 'Sombre',
-        tab1Title: 'Scanner Anatomique 3D',
+        tab1Title: 'Anatomie Sagittale Interactive',
         tab1Desc: 'Dissection multicouche et fiche histophysiologique',
         tab2Title: 'Simulateur Optique & Réfraction',
         tab2Desc: 'Tracé de rayons, amétropies et verres correcteurs',
@@ -1277,6 +1316,7 @@
         lblPathMechanism: 'Mécanisme Physiopathologique',
         lblPathSigns: 'Signes Cliniques et Signaux d’Alerte',
         footerNote: 'OcularLab — Outil éducatif d’anatomie oculaire, d’optique physiologique et de pathologie.',
+        footerDisclaimer: 'Outil pédagogique reposant sur des modèles simplifiés : il ne permet ni de diagnostiquer ni de traiter, et ne remplace pas un examen ophtalmologique ou optométrique.',
         presets: {
           emmetropia: 'Emmétropie',
           myopia: 'Myopie',
@@ -1680,7 +1720,8 @@
         'lbl-severity': 'lblSeverity',
         'lbl-path-mechanism': 'lblPathMechanism',
         'lbl-path-signs': 'lblPathSigns',
-        'footer-note': 'footerNote'
+        'footer-note': 'footerNote',
+        'footer-disclaimer': 'footerDisclaimer'
       };
 
       for (const [elId, i18nKey] of Object.entries(mapText)) {

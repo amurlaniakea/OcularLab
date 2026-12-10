@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Si usas OcularLab en docencia o investigación, cítalo así."
+title: "OcularLab — Laboratorio Visual del Ojo Humano"
+type: software
+version: 0.2.0
+date-released: 2026-12-10
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/amurlaniakea/OcularLab"
+url: "https://amurlaniakea.github.io/OcularLab/"
+abstract: >-
+  Laboratorio educativo interactivo, sin dependencias, de anatomía ocular,
+  óptica y refracción y simulación de patologías visuales (ES/EN/FR).
+authors:
+  - family-names: "Sordo Martínez"
+    given-names: "Pedro"
+    email: "amurlaniakea@gmail.com"
+keywords:
+  - ophthalmology
+  - optometry
+  - vision science
+  - medical education
