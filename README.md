@@ -4,6 +4,7 @@
 
 [![Tests](https://github.com/amurlaniakea/OcularLab/actions/workflows/test.yml/badge.svg)](https://github.com/amurlaniakea/OcularLab/actions/workflows/test.yml)
 [![Licencia: AGPL-3.0-or-later](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25078179.svg)](https://doi.org/10.5281/zenodo.25078179)
 
 **Demo:** https://amurlaniakea.github.io/OcularLab/ · ES / EN / FR · un solo `index.html`, sin dependencias ni peticiones externas.
 
@@ -36,7 +37,19 @@ Los tests cargan el `<script>` real de `index.html` y comprueban la geometría a
 
 ## Cómo citar
 
-Ver [`CITATION.cff`](CITATION.cff) (GitHub ofrece «Cite this repository»).
+GitHub ofrece «Cite this repository» a partir de [`CITATION.cff`](CITATION.cff). Para citar **todas las versiones** usa el DOI de concepto [`10.5281/zenodo.25078179`](https://doi.org/10.5281/zenodo.25078179); la versión v0.2.0 tiene el DOI [`10.5281/zenodo.25078180`](https://doi.org/10.5281/zenodo.25078180).
+
+```bibtex
+@software{sordo_martinez_ocularlab_2026,
+  author  = {Sordo Martínez, Pedro},
+  title   = {{OcularLab — Laboratorio Visual del Ojo Humano}},
+  year    = {2026},
+  version = {0.2.0},
+  doi     = {10.5281/zenodo.25078179},
+  url     = {https://github.com/amurlaniakea/OcularLab},
+  license = {AGPL-3.0-or-later}
+}
+```
 
 ## Licencia
 

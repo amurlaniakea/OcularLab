@@ -3,6 +3,7 @@ message: "Si usas OcularLab en docencia o investigación, cítalo así."
 title: "OcularLab — Laboratorio Visual del Ojo Humano"
 type: software
 version: 0.2.0
+doi: 10.5281/zenodo.25078179
 date-released: 2026-12-11
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/amurlaniakea/OcularLab"
