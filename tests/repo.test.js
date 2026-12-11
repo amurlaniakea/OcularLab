@@ -29,4 +29,20 @@ describe('Metadatos del repositorio', () => {
     assert.match(c, /family-names: "Sordo Martínez"/);
     assert.match(c, /license: AGPL-3\.0-or-later/);
   });
+
+  it('docs/FUENTES.md: estado de revisión declarado y toda referencia [Rn] usada está definida', () => {
+    const f = read('docs/FUENTES.md');
+    assert.match(f, /pendiente de revisión por un profesional sanitario/);
+    const defined = new Set([...f.matchAll(/^- \*\*\[(R\d+)\]\*\*/gm)].map((m) => m[1]));
+    const used = new Set([...f.matchAll(/\[(R\d+)\]/g)].map((m) => m[1]));
+    assert.ok(defined.size >= 8, 'faltan referencias');
+    for (const id of used) assert.ok(defined.has(id), `${id} se usa pero no está definida`);
+    for (const id of defined) assert.ok(used.size && [...f.matchAll(new RegExp(`\\[${id}\\]`, 'g'))].length >= 2, `${id} está definida pero no se usa`);
+    assert.match(f, /10\.1109\/TVCG\.2009\.113/);
+  });
+
+  it('el README y la aplicación enlazan a docs/FUENTES.md', () => {
+    assert.ok(read('README.md').includes('docs/FUENTES.md'));
+    assert.ok(read('index.html').includes('docs/FUENTES.md'));
+  });
 });

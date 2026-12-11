@@ -243,15 +243,38 @@ describe('Dicromacias: matrices de Machado et al. (2009) en RGB lineal', () => {
     }
   });
 
-  it('severidad 0.5 queda entre el original y la simulación completa (en cada canal, espacio sRGB)', () => {
+  it('tabla de los autores: 33 matrices, cada fila suma 1 (control de transcripción) y la severidad 0 es la identidad', () => {
+    const table = vm.runInContext('DICHROMACY_TABLE', app.ctx);
     for (const mode of ['protanopia', 'deuteranopia', 'tritanopia']) {
-      const rgb = [200, 40, 90];
-      const half = tf(rgb, mode, 0.5);
-      const full = tf(rgb, mode, 1);
-      half.forEach((v, i) => {
-        const lo = Math.min(rgb[i], full[i]) - 1, hi = Math.max(rgb[i], full[i]) + 1;
-        assert.ok(v >= lo && v <= hi, `${mode} canal ${i}: ${v} fuera de [${lo}, ${hi}]`);
+      assert.equal(table[mode].length, 11, mode);
+      assert.deepEqual([...table[mode][0]], [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+      table[mode].forEach((m, i) => {
+        for (let r = 0; r < 3; r++) assert.ok(Math.abs(m[3 * r] + m[3 * r + 1] + m[3 * r + 2] - 1) < 2e-6, `${mode} sev ${i / 10} fila ${r}`);
       });
+    }
+  });
+
+  it('valores de referencia con severidades intermedias (calculados aparte con la tabla de los autores)', () => {
+    const cases = [
+      ['protanopia', [255, 0, 0], 0.5, [180.29, 85.88, 0.0]],
+      ['deuteranopia', [0, 255, 0], 0.5, [204.59, 228.77, 45.96]],
+      ['tritanopia', [0, 0, 255], 0.5, [0.0, 61.65, 223.93]],
+      ['protanopia', [200, 40, 90], 0.3, [162.57, 71.0, 88.99]],
+      ['deuteranopia', [200, 40, 90], 0.75, [137.02, 110.06, 86.32]],
+      ['tritanopia', [30, 200, 120], 0.85, [0.0, 200.18, 170.2]],
+      ['protanopia', [255, 0, 0], 1.0, [108.79, 95.03, 0.0]]
+    ];
+    for (const [mode, rgb, sev, expected] of cases) {
+      const out = tf(rgb, mode, sev);
+      out.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 0.05, `${mode} ${rgb} sev ${sev} canal ${i}: ${v.toFixed(2)} vs ${expected[i]}`));
+    }
+  });
+
+  it('entre dos severidades tabuladas la matriz se interpola linealmente', () => {
+    const table = vm.runInContext('DICHROMACY_TABLE', app.ctx);
+    for (const mode of ['protanopia', 'deuteranopia', 'tritanopia']) {
+      const m = app.call('dichromacyMatrix', mode, 0.55);
+      m.forEach((v, j) => assert.ok(Math.abs(v - (table[mode][5][j] + table[mode][6][j]) / 2) < 1e-9));
     }
   });
 });

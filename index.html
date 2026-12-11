@@ -1191,7 +1191,7 @@
       <div>
         <div id="footer-note">OcularLab — Herramienta educativa de anatomía ocular, óptica fisiológica y simulación patológica.</div>
         <div id="footer-disclaimer" class="footer-disclaimer">Herramienta educativa con modelos simplificados: no sirve para diagnosticar, tratar ni sustituir una exploración oftalmológica o optométrica.</div>
-        <div class="footer-copy">© 2026 Pedro Sordo Martínez · AGPL-3.0-or-later · <a href="https://github.com/amurlaniakea/OcularLab" target="_blank" rel="noopener">GitHub</a></div>
+        <div class="footer-copy">© 2026 Pedro Sordo Martínez · AGPL-3.0-or-later · <a href="https://github.com/amurlaniakea/OcularLab" target="_blank" rel="noopener">GitHub</a> · <a id="footer-sources" href="https://github.com/amurlaniakea/OcularLab/blob/main/docs/FUENTES.md" target="_blank" rel="noopener">Fuentes y límites del contenido</a></div>
       </div>
       <a class="signature" href="https://dev.to/magopredator" target="_blank" rel="noopener me">
         <span class="sig-author">MagoPredator</span> <span class="sig-country">SPAIN</span>
@@ -1265,6 +1265,7 @@
         lblPathSigns: 'Hallazgos Clínicos y Signos de Alarma',
         footerNote: 'OcularLab — Herramienta educativa de anatomía ocular, óptica fisiológica y simulación patológica.',
         footerDisclaimer: 'Herramienta educativa con modelos simplificados: no sirve para diagnosticar, tratar ni sustituir una exploración oftalmológica o optométrica.',
+        footerSources: 'Fuentes y límites del contenido',
         anatSectionNote: 'Ojo derecho · corte horizontal (vista superior)',
         lblNasal: 'Nasal',
         lblTemporal: 'Temporal',
@@ -1348,6 +1349,7 @@
         lblPathSigns: 'Clinical Findings & Red Flags',
         footerNote: 'OcularLab — Educational tool for ocular anatomy, physiological optics, and pathology simulation.',
         footerDisclaimer: 'Educational tool using simplified models: it must not be used to diagnose, treat, or replace an ophthalmic or optometric examination.',
+        footerSources: 'Sources and content limits',
         anatSectionNote: 'Right eye · horizontal section (superior view)',
         lblNasal: 'Nasal',
         lblTemporal: 'Temporal',
@@ -1431,6 +1433,7 @@
         lblPathSigns: 'Signes Cliniques et Signaux d’Alerte',
         footerNote: 'OcularLab — Outil éducatif d’anatomie oculaire, d’optique physiologique et de pathologie.',
         footerDisclaimer: 'Outil pédagogique reposant sur des modèles simplifiés : il ne permet ni de diagnostiquer ni de traiter, et ne remplace pas un examen ophtalmologique ou optométrique.',
+        footerSources: 'Sources et limites du contenu',
         anatSectionNote: 'Œil droit · coupe horizontale (vue supérieure)',
         lblNasal: 'Nasal',
         lblTemporal: 'Temporal',
@@ -1891,7 +1894,8 @@
         'lbl-path-mechanism': 'lblPathMechanism',
         'lbl-path-signs': 'lblPathSigns',
         'footer-note': 'footerNote',
-        'footer-disclaimer': 'footerDisclaimer'
+        'footer-disclaimer': 'footerDisclaimer',
+        'footer-sources': 'footerSources'
       };
 
       for (const [elId, i18nKey] of Object.entries(mapText)) {
@@ -2017,7 +2021,7 @@
       return {
         axialLength, a, Rc, Rcp, tCornea, xj, xc, Rg, pole,
         corneaCenterX: -Rc, corneaPostCenterX: -tCornea - Rcp,
-        scleraT: 0.9, choroidT: 0.35, retinaT: 0.3,
+        scleraT: 0.6, choroidT: 0.35, retinaT: 0.3,
         aqueousDepth, lensAntX, lensPostX, lensHalfDiameter, sAnt, sPost, band, Ra, Rp, xe1, xe2,
         lensAntCenterX: lensAntX - Ra, lensPostCenterX: lensPostX + Rp,
         lensThickness: lensAntX - lensPostX,
@@ -3004,15 +3008,64 @@
     }
 
     // Color vision deficiency transformation matrices (Brettel / Viénot-style linear RGB approximations)
-    /* Dicromacias: matrices de Machado, Oliveira y Fernandes (2009), «A Physiologically-based Model for
-       Simulation of Color Vision Deficiency», IEEE TVCG 15(6):1291-1298, para severidad 1.0.
-       Se aplican en RGB lineal (sRGB linealizado); la severidad intermedia es una interpolación lineal
-       con la identidad. Cada fila suma 1, por lo que los grises no cambian. */
-    const DICHROMACY_MATRICES = Object.freeze({
-      protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
-      deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
-      tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]]
+    /* Dicromacias: modelo de Machado, Oliveira y Fernandes (2009), «A Physiologically-based Model for
+       Simulation of Color Vision Deficiency», IEEE TVCG 15(6):1291-1298, doi:10.1109/TVCG.2009.113.
+       Tabla 1 de los autores (https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html):
+       matrices precalculadas para severidades 0.0-1.0 en pasos de 0.1 (1.0 = dicromacia; menos de 1.0 =
+       tricromacia anómala: protanomalía, deuteranomalía, tritanomalía). Se aplican en RGB lineal; entre dos
+       severidades tabuladas se interpola linealmente (método que proponen los autores). Cada fila suma 1,
+       así que los grises no cambian. */
+    const DICHROMACY_TABLE = Object.freeze({
+      protanopia: [
+        [1, 0, 0, 0, 1, 0, 0, 0, 1],
+        [0.856167, 0.182038, -0.038205, 0.029342, 0.955115, 0.015544, -0.00288, -0.001563, 1.004443],
+        [0.734766, 0.334872, -0.069637, 0.05184, 0.919198, 0.028963, -0.004928, -0.004209, 1.009137],
+        [0.630323, 0.465641, -0.095964, 0.069181, 0.890046, 0.040773, -0.006308, -0.007724, 1.014032],
+        [0.539009, 0.579343, -0.118352, 0.082546, 0.866121, 0.051332, -0.007136, -0.011959, 1.019095],
+        [0.458064, 0.679578, -0.137642, 0.092785, 0.846313, 0.060902, -0.007494, -0.016807, 1.024301],
+        [0.38545, 0.769005, -0.154455, 0.100526, 0.829802, 0.069673, -0.007442, -0.02219, 1.029632],
+        [0.319627, 0.849633, -0.169261, 0.106241, 0.815969, 0.07779, -0.007025, -0.028051, 1.035076],
+        [0.259411, 0.923008, -0.18242, 0.110296, 0.80434, 0.085364, -0.006276, -0.034346, 1.040622],
+        [0.203876, 0.990338, -0.194214, 0.112975, 0.794542, 0.092483, -0.005222, -0.041043, 1.046265],
+        [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998]
+      ],
+      deuteranopia: [
+        [1, 0, 0, 0, 1, 0, 0, 0, 1],
+        [0.866435, 0.177704, -0.044139, 0.049567, 0.939063, 0.01137, -0.003453, 0.007233, 0.99622],
+        [0.760729, 0.319078, -0.079807, 0.090568, 0.889315, 0.020117, -0.006027, 0.013325, 0.992702],
+        [0.675425, 0.43385, -0.109275, 0.125303, 0.847755, 0.026942, -0.00795, 0.018572, 0.989378],
+        [0.605511, 0.52856, -0.134071, 0.155318, 0.812366, 0.032316, -0.009376, 0.023176, 0.9862],
+        [0.547494, 0.607765, -0.155259, 0.181692, 0.781742, 0.036566, -0.01041, 0.027275, 0.983136],
+        [0.498864, 0.674741, -0.173604, 0.205199, 0.754872, 0.039929, -0.011131, 0.030969, 0.980162],
+        [0.457771, 0.731899, -0.18967, 0.226409, 0.731012, 0.042579, -0.011595, 0.034333, 0.977261],
+        [0.422823, 0.781057, -0.203881, 0.245752, 0.709602, 0.044646, -0.011843, 0.037423, 0.974421],
+        [0.392952, 0.82361, -0.216562, 0.263559, 0.69021, 0.046232, -0.01191, 0.040281, 0.97163],
+        [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881]
+      ],
+      tritanopia: [
+        [1, 0, 0, 0, 1, 0, 0, 0, 1],
+        [0.92667, 0.092514, -0.019184, 0.021191, 0.964503, 0.014306, 0.008437, 0.054813, 0.93675],
+        [0.89572, 0.13333, -0.02905, 0.029997, 0.9454, 0.024603, 0.013027, 0.104707, 0.882266],
+        [0.905871, 0.127791, -0.033662, 0.026856, 0.941251, 0.031893, 0.01341, 0.148296, 0.838294],
+        [0.948035, 0.08949, -0.037526, 0.014364, 0.946792, 0.038844, 0.010853, 0.193991, 0.795156],
+        [1.017277, 0.027029, -0.044306, -0.006113, 0.958479, 0.047634, 0.006379, 0.248708, 0.744913],
+        [1.104996, -0.046633, -0.058363, -0.032137, 0.971635, 0.060503, 0.001336, 0.317922, 0.680742],
+        [1.193214, -0.109812, -0.083402, -0.058496, 0.97941, 0.079086, -0.002346, 0.403492, 0.598854],
+        [1.257728, -0.139648, -0.118081, -0.078003, 0.975409, 0.102594, -0.003316, 0.501214, 0.502102],
+        [1.278864, -0.125333, -0.153531, -0.084748, 0.957674, 0.127074, -0.000989, 0.601151, 0.399838],
+        [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.3039]
+      ]
     });
+    const DICHROMACY_MATRICES = Object.freeze(Object.fromEntries(Object.entries(DICHROMACY_TABLE).map(([mode, list]) => [mode, [list[10].slice(0, 3), list[10].slice(3, 6), list[10].slice(6, 9)]])));
+
+    function dichromacyMatrix(mode, sev) {
+      const t = DICHROMACY_TABLE[mode];
+      if (!t) return null;
+      const x = Math.min(1, Math.max(0, sev)) * 10;
+      const i = Math.min(9, Math.floor(x));
+      const f = x - i;
+      return t[i].map((v, j) => v + (t[i + 1][j] - v) * f);
+    }
     const SRGB_TO_LINEAR_LUT = (() => {
       const t = new Float32Array(256);
       for (let i = 0; i < 256; i++) { const c = i / 255; t[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
@@ -3030,11 +3083,14 @@
 
     function transformRgbForPathology(r, g, b, mode, sev) {
       if (!(sev > 0) || mode === 'normal') return [r, g, b];
-      const M = DICHROMACY_MATRICES[mode];
-      if (M) {
+      const m = dichromacyMatrix(mode, sev);
+      if (m) {
         const lr = srgbToLinear(r), lg = srgbToLinear(g), lb = srgbToLinear(b);
-        const mix = (row, l) => l + (row[0] * lr + row[1] * lg + row[2] * lb - l) * sev;
-        return [linearToSrgb(mix(M[0], lr)), linearToSrgb(mix(M[1], lg)), linearToSrgb(mix(M[2], lb))];
+        return [
+          linearToSrgb(m[0] * lr + m[1] * lg + m[2] * lb),
+          linearToSrgb(m[3] * lr + m[4] * lg + m[5] * lb),
+          linearToSrgb(m[6] * lr + m[7] * lg + m[8] * lb)
+        ];
       }
 
       let tr = r;
